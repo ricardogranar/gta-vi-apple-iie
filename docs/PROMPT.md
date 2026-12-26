@@ -6,12 +6,10 @@ primero tools/setup.sh. Háblame en español y explica las cosas sin dar por hec
 ## Qué es
 Reinterpretación de *Grand Theft Auto VI* en Leonida / Vice City, en ensamblador 65C02.
 Lore y personajes de referencia GTA V: Michael en Malibu, Trevor en el faro.
-- Protagonista: Lucía Caminos. Aliado: Jason Duval. Emisora: VICE RADIO.
-- El nivel de búsqueda es la BUSCADA (0-5 barras; HUD `s_hud2`).
+- Protagonistas seleccionables en la portada (`←`/`→`): Lucía Caminos y Jason Duval. Créditos de inicio **G.RICH** (Ricardo Graña). Emisora: VICE RADIO.
+- El nivel de búsqueda es `SE BUSCA` (0-5 barras; HUD `s_hud2`) y el dinero en `$`.
 - Dos vistas: conducción en tercera persona y parte a pie lateral, con animación fluida.
-- Música de portada: «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard
-  & The Lizard Wizard), arreglo de 16 compases de 8 corcheas en `tools/music.py`
-  (C#m, ~126 BPM, coro G#-F#-E-C#); no tocar `mstep` en `src/foot.s` salvo necesidad.
+- Música de portada: estribillo real de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard & The Lizard Wizard), bucle de 8 compases / 64 corcheas en `tools/music.py` (C#m, 126 BPM, silencio real `-`) + fanfarria `jtab` a juego en `src/foot.s`.
 
 ## Mi equipo
 - Apple IIe Enhanced europeo (PAL), 128 KB, pantalla MONOCROMA. Diseña para blanco y
@@ -69,8 +67,7 @@ ajustar setup.sh, build.sh, release.sh y run.sh.
 ## Memoria (es el límite principal)
 - La imagen se carga seguida desde $2000: TITLE $2000-$3FFF, LC $4000-$5FFF (se copia a
   $E000), CODE desde $6000 hasta $BEFF.
-- Ocupado (tras la conversión a GTA VI): CODE 21971 de 24320, LC 5927 de 8186, TITLE 4910 de 8192. TITLE se pierde al
-  empezar a jugar, porque $2000 es la página gráfica 1.
+- Ocupado (estado actual): CODE 22413 de 24320, LC 8067 de 8186, TITLE 7874 de 8192 (splash G.RICH + portada + música). TITLE se pierde al empezar a jugar, porque $2000 es la página gráfica 1.
 - $0800-$1EFF son variables y tablas. En memoria auxiliar, $2000-$38FF guarda el fondo de
   la escena; el código actual no usa $3900-$BFFF auxiliar (unos 34 KB).
 - El cargador lee solo 10 pistas, así que sobra disco. Idea sin probar: cargar al arrancar
@@ -91,8 +88,8 @@ ajustar setup.sh, build.sh, release.sh y run.sh.
   Recalcúlalo si crece el juego.
 
 ## Rendimiento actual
-Medido con el bot tras la conversión: a pie 23.8 FPS, conduciendo 11.3–11.6 FPS
-(`tools/prof.sh`: 85370 ciclos/fotograma = 11.9 FPS). No bajes de ahí; si puedes, sube la conducción.
+Medido con el bot: a pie 23.8 FPS, conduciendo 11.2–11.6 FPS
+(`tools/prof.sh`: 85478 ciclos/fotograma = 11.9 FPS). No bajes de ahí; si puedes, sube la conducción.
 
 ## Cómo sabré que está bien
 - El bot, ampliado, completa todas las misiones desde floppy y desde block.

@@ -3,6 +3,7 @@ nx: .res 2
 ny: .res 1
 vy: .res 1
 face: .res 1
+hero: .res 1
 ngr: .res 1
 nfr: .res 1
 mov: .res 1

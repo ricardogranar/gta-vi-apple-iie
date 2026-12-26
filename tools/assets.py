@@ -9,20 +9,13 @@ def by(name,b):
 def pack(a):  # filas -> bytes hi-res (bit0 = izquierda)
     h,w=a.shape; W=(w+6)//7; p=np.zeros((h,W*7),int); p[:,:w]=a
     return [sum(int(p[y,c*7+k])<<k for k in range(7)) for y in range(h) for c in range(W)],W
-# cielo
+# cielo Vice City / Miami Beach (skyline unificado + 2 palmeras + luna)
 import scenes as S_
-im,d=S_.new(); S_.dusk(im,84); im=im.crop((0,0,280,HOR)); d=ImageDraw.Draw(im); r=random.Random(4); S_.volcano(d,78,84,74,60)
-
+im,d=S_.new(); S_.dusk(im,84); im=im.crop((0,0,280,HOR)); d=ImageDraw.Draw(im); r=random.Random(4)
+S_.skyline(d,0,84,280,r); S_.palm(d,24,84,34); S_.palm(d,256,84,32)
 for yy in range(6,36):
     for xx in range(212,250):
         if (xx-234)**2+(yy-21)**2<140 and (xx-228)**2+(yy-18)**2>110: im.putpixel((xx,yy),S_.W)
-x=150
-while x<280:
-    w=r.choice([14,14,21]); h=r.choice([12,18,26,34]); d.rectangle([x,84-h,x+w,84],fill=S_.K); d.line([x,84-h,x+w,84-h],fill=S_.W)
-    for yy in range(84-h+3,82,4):
-        for xx in range(x+2,x+w-2,4):
-            if r.random()<.6: d.rectangle([xx,yy,xx+1,yy+1],fill=S_.W)
-    x+=w
 d.line([0,84,280,84],fill=S_.W)
 by('sky',S_.enc(im))
 # carretera: i=0..74 (y=85+i); unidades de 2 px con origen 58
@@ -78,25 +71,27 @@ for ch in font.ORDER:
     R=font.rows(ch); f+= [sum(b<<(k+1) for k,b in enumerate(q)) for q in R]+[0]
 by('fontd',f)
 def st(n,t): by(n,font.enc(t)+[255])
-st('s_obj','LLEVA LA CINTA AL FARO'); st('s_hud','€0350      KM/H 000'); o.close()  # s_obj: sin uso en main.s/foot.s (revisado)
+o.close()
 # ---- parte a pie ----
 import scenes, sprites, world
 o=open('build/foot_assets.inc','w')
 for n,f in scenes.SC: by('sc_'+n,world.lz4(scenes.enc(f())))
 def msg(t): assert len(t)<=38,(t,len(t)); return font.enc(t.ljust(38))+[255]
-MS=['ROBA UN AUTO Y ESCAPA','CONDUCE A MALIBU CLUB','JASON: INFILTRA EL ALMACÉN','SUBE: COPIA LA CINTA','¡ESCAPA! ROBA OTRO COCHE','LLEVA LA CINTA AL FARO','MISIÓN COMPLETA: +€2000','MODO LIBRE: LEONIDA ES TUYA',
+MS=['ROBA UN COCHE Y ESCAPA','CONDUCE A MALIBU CLUB','INFILTRA EL ALMACÉN MALIBU 04','SUBE: COPIA LA CINTA','¡ESCAPA! ROBA OTRO COCHE','LLEVA LA CINTA AL FARO','MISIÓN COMPLETA: +$2000 (MODO LIBRE)','MODO LIBRE: LEONIDA ES TUYA',
  'BOTÓN 1: ROBAR EL COCHE','BOTÓN 1: COPIAR LA CINTA','¡TE HAN PILLADO!','DOWNTOWN: FRENA Y PULSA BOTÓN 1','MALIBU: FRENA Y PULSA BOTÓN 1','FARO: FRENA Y PULSA BOTÓN 1','COPIANDO...']
 for i,t in enumerate(MS): by(f'ms{i}',msg(t))
 o.write('.define MSL '+','.join(f'ms{i}' for i in range(len(MS)))+'\n')
-st('s_hud2','BUSCADA'); st('s_kmh','KM/H     '); st('s_ben','BENGALAS '); o.close()  # BUSCADA: las 5 barras se leen como estrellas de búsqueda
+st('s_hud2','SE BUSCA'); st('s_kmh','KM/H     T'); st('s_ben','BENGALAS '); o.close()  # SE BUSCA neutro (Lucia/Jason); T etiqueta barra turbo
 o=open('build/lc_assets.inc','w'); n=len(sprites.FR)
 for i,a in enumerate(sprites.FR): by(f'fr{i}',sprites.pack(a))
 o.write('.define FRL '+','.join(f'fr{i}' for i in range(n))+'\nsprlo: .lobytes FRL\nsprhi: .hibytes FRL\n'); o.close()
 
-# ---- portada y música: adaptación Apple IIe de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard & The Lizard Wizard, GTA VI) ----
+# ---- intro G.RICH, portada y música: adaptación Apple IIe de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard & The Lizard Wizard, GTA VI) ----
 import music
 o=open('build/title_assets.inc','w')
-b=scenes.enc(scenes.s_title()); m=bytearray(8192)
-for y in range(192):
-    a=((y&7)<<10)+(((y>>3)&7)<<7)+(y>>6)*40; m[a:a+40]=b[y*40:y*40+40]
-by('tpic',world.lz4(bytes(m))); music.emit(by); o.close()
+def hgr(im):
+    b=scenes.enc(im); m=bytearray(8192)
+    for y in range(192):
+        a=((y&7)<<10)+(((y>>3)&7)<<7)+(y>>6)*40; m[a:a+40]=b[y*40:y*40+40]
+    return world.lz4(bytes(m))
+by('spic',hgr(scenes.s_splash())); by('tpic',hgr(scenes.s_title())); music.emit(by); o.close()

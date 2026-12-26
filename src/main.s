@@ -1331,17 +1331,22 @@ player: lda #158-pc_h
  adc top
  sta top
 @go: jsr pcdraw
- lda turb         ; llamas del turbo
+ lda turb         ; llamas del turbo (doble escape, sin borrar asfalto)
  beq @nf
  ldx #156
 : jsr laddr
- ldy #18
- lda pos
- and #4
+ lda #$1C
+ bit pos
  beq :+
  lda #$3E
-: sta (dp),y
+: sta t0
+ ldy #18
+ lda (dp),y
+ ora t0
+ sta (dp),y
  ldy #21
+ lda (dp),y
+ ora t0
  sta (dp),y
  inx
  cpx #160

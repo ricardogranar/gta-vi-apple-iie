@@ -14,5 +14,6 @@ build/tools/c2t -2bc8 build/golpe,2000 web/golpe-jugar-rapido.wav
 build/tools/c2t -2b build/golpe,2000 web/golpe-jugar-seguro.wav
 build/tools/c2t-96h web/golpe.dsk web/golpe-grabar-disco.wav
 /tmp/a2venv/bin/python -c "
-from PIL import Image
-Image.open('build/t/title.ppm').save('web/captura.png')"
+import sys; sys.path.insert(0, 'tools')
+import scenes
+scenes.view(scenes.enc(scenes.s_title())).resize((560, 384), 0).save('web/captura.png')"

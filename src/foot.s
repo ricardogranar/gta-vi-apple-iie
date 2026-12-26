@@ -13,8 +13,8 @@ NALM=2
 NMIR=3
 IDLE=8
 JUMP=9
-GUARD=10
-FLARE=14
+GUARD=16
+FLARE=20
 ftables: ldx #0        ; x/7 y x%7
  ldy #0
  stz t0
@@ -189,12 +189,12 @@ hudline: lda pg
  inx
  cpx #4
  bne :-
- lda #8
+ lda #7
  sta hcol
  lda #<s_hud2
  ldy #>s_hud2
  jsr print
- lda #14
+ lda #16
  sta hcol
  stz k0
 : lda k0
@@ -381,6 +381,9 @@ caught: stz busted
  lda misrev,x
  sta mis
  stz cash
+ stz cash+1
+ stz cash+2
+ stz cash+3
  lda #40
  sta nx
  stz nx+1
@@ -408,7 +411,7 @@ jingle: ldx #5
  dex
  bpl :-
  rts
-jtab: .byte 60,75,60,90,75,110
+jtab: .byte 90,80,75,80,101,120
 getact: lda $C061     ; b0: boton 0 o tecla Z
  and #$80
  sta b0
@@ -994,6 +997,16 @@ fdraw: lda pi
  lda face
  sta dm
  lda nfr
+ cmp #8
+ bcc @runf
+ clc
+ adc hero
+ bra drawspr
+@runf: ldx hero
+ beq drawspr
+ lsr
+ clc
+ adc #12
 drawspr: tax
  lda sprlo,x
  sta sp0
@@ -1353,9 +1366,9 @@ decl: lda t0
 .code
 .segment "TITLE"
  jmp start          ; arranque desde cassette ($2000)
-title: lda #<tpic
+title: lda #<spic       ; pantalla de creditos G.RICH (~2,2 s, saltable)
  sta mp
- lda #>tpic
+ lda #>spic
  sta mp+1
  stz auxf
  lda #$60
@@ -1367,6 +1380,34 @@ title: lda #<tpic
  lda $C057
  lda $C055
  sta $C010
+ ldx #110
+@sw: bit $C019
+ bmi @sw
+@sw2: bit $C019
+ bpl @sw2
+ lda $C061
+ ora $C062
+ ora $C000
+ bmi @sdone
+ dex
+ bne @sw
+@sdone: sta $C010
+: lda $C061         ; esperar a que suelte el boton del splash
+ ora $C062
+ bmi :-
+ lda #<tpic         ; portada GTA VI / Vice City
+ sta mp
+ lda #>tpic
+ sta mp+1
+ stz auxf
+ lda #$60
+ sta uend
+ lda #$40
+ jsr unlzto
+ sta $C010
+ lda #$A7           ; semilla LFSR para snare limpio en RAM a cero
+ sta rnd
+ stz hero
  stz mst
  stz last
  stz e1
@@ -1375,6 +1416,10 @@ title: lda #<tpic
  stz f1+1
  stz f2
  stz f2+1
+ stz p1
+ stz p1+1
+ stz p2
+ stz p2+1
 mstep: ldx mst
  lda mlead,x
  beq @b
@@ -1384,6 +1429,11 @@ mstep: ldx mst
  lda nhi,y
  sta f1+1
  stz e1
+ lda f1
+ ora f1+1
+ bne @b          ; nota normal: el fasor sigue avanzando
+ stz p1          ; '-' (incremento 0): fasor a cero -> silencio real
+ stz p1+1
 @b: lda mbass,x
  beq @c
  tay
@@ -1392,6 +1442,11 @@ mstep: ldx mst
  lda nhi,y
  sta f2+1
  stz e2
+ lda f2
+ ora f2+1
+ bne @c          ; nota normal: el fasor sigue avanzando
+ stz p2          ; '-' (incremento 0): fasor a cero -> silencio real
+ stz p2+1
 @c: stz sbk
 mcont: ldx e1
  lda env1,x
@@ -1409,10 +1464,12 @@ mcont: ldx e1
  bne tone
  lda mst          ; percusion en la primera fraccion
  and #3
- beq kick
- cmp #2
- beq snare
-tone: ldx #229
+ bne :+
+ jmp kick
+: cmp #2
+ bne tone
+ jmp snare
+tone: ldx #189          ; 189 x 80 ciclos = 15120 ciclos/subdivision: 126 BPM
 @l: clc              ; 80 ciclos exactos por muestra
  lda p1
  adc f1
@@ -1442,21 +1499,36 @@ tone: ldx #229
  bra @j
 @same: nop
  nop
- nop
- bit t0
+ bit t0           ; 80 ciclos tambien sin cambio de bit (sin esto: 83)
 @j: dex
  bne @l
-mnext: lda $C061
+mnext: lda $C061        ; flecha izq: Lucia (0); flecha der: Jason (2); otra tecla/boton: jugar
  ora $C062
- ora $C000
  bmi tdone
- inc sbk
+ lda $C000
+ bpl @go
+ sta $C010
+ and #$7F
+ cmp #$08
+ beq @lucia
+ cmp #$15
+ beq @jason
+ bra tdone
+@lucia: stz hero
+ lda #65
+ jsr beep
+ bra @go
+@jason: lda #2
+ sta hero
+ lda #95
+ jsr beep
+@go: inc sbk
  lda sbk
  cmp #16
  bne mcj
  lda mst
  inc
- and #127
+ and #63          ; bucle del estribillo: 64 corcheas (8 compases)
  sta mst
  jmp mstep
 mcj: jmp mcont

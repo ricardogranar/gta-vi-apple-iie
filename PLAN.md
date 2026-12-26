@@ -1,6 +1,6 @@
 # PLAN — GTA VI adaptado a Apple IIe
 
-Estado al 26-12-2026: **conversión aplicada, verificada y en PR**.
+Estado al 26-12-2026: **conversión completa, portada 1-bit final, estribillo a 126 BPM, selección Lucía/Jason y verificación visual y técnica terminadas** (pendiente de decisión del usuario para commit/push/merge).
 Commit `ca0e0a0` en rama `ricardogranar/modific-ux-ui-music`,
 PR #2: https://github.com/ricardogranar/golpe-atlantico/pull/2 (base `main`).
 HEAD previo: `ca74ee0` (merge de `feat-gta-vi-apple`).
@@ -84,7 +84,7 @@ Sin probar todavía: carga por audio en Apple real, tarjeta A2Pico real y Apple 
   `mis` si es 0, 4 o 6, sube señal y `jmp driveinit`.
 - Dibujo: `frestore`, `fdraw` (bengala FLARE=14, guardia GUARD=10, protagonista),
   `drawspr` (espejo por `dm`, rectángulo sucio).
-- `beep` / `jingle` (tabla `jtab` 60,75,60,90,75,110).
+- `beep` / `jingle` (tabla `jtab` `90,80,75,80,101,120`, motivo en `C#m` del estribillo).
 - `rrect` (fondo auxiliar → página visible) y `unlz`/`unlzto` + `len/gb/incd/decl`:
   descompresor LZ4. Están en segmento LC porque no se puede ejecutar código
   `< $C000` con RAMRD activo.
@@ -132,9 +132,9 @@ Sin probar todavía: carga por audio en Apple real, tarjeta A2Pico real y Apple 
 | Bloque | Dirección | Uso | Ocupado |
 |---|---|---|---|
 | Imagen | desde `$2000` | carga seguida | — |
-| TITLE | `$2000–$3FFF` | portada + música (se pierde al jugar: `$2000` es página gráfica 1) | 4929 / 8192 |
-| LC | `$4000–$5FFF` → copiado a `$E000` | `rrect`, `unlz`, sprites `fr*` | 5927 / 8186 |
-| CODE | `$6000–$BEFF` (`size=$5F00`) | `main.s` + `foot.s` + assets | 21974 / 24320 |
+| TITLE | `$2000–$3FFF` | splash G.RICH + portada + música (se pierde al jugar: `$2000` es página gráfica 1) | 7874 / 8192 |
+| LC | `$4000–$5FFF` → copiado a `$E000` | `rrect`, `unlz`, sprites `fr*` (Lucía 10 + Jason 6 + guardias 4 + bengala) | 8067 / 8186 |
+| CODE | `$6000–$BEFF` (`size=$5F00`) | `main.s` + `foot.s` + assets | 22413 / 24320 |
 | Página cero | — | variables (ver `foot_zp.inc`) | — |
 | `$0800–$1EFF` | — | variables y tablas | — |
 | Auxiliar `$2000–$38FF` | — | fondo de escena | — |
@@ -230,21 +230,31 @@ textos, letreros de escena, logo y comentarios.
    Ojo: `checkwav` no decodifica el audio rápido (otro formato, 48 kHz).
 8. ✅ `README.md` y `docs/PROMPT.md` actualizados.
 
-## Simulador y revisión visual (26-12-2026)
+## Simulador, revisión visual y pulido final (26-12-2026)
 
 - `tools/setup.sh` completo ejecutado: `emulador/` compilado (Apple2TS) y
   `JUGAR.command` probado (HTTP 200 en `:6502`). `web/index.html` y el comentario
   de `JUGAR.command` actualizados a GTA VI / Vice City.
-- Hoja de revisión en `build/revision/`: `00-hoja-contacto.png` (portada + 22
-  capturas del bot), `01-portada.png` y `bot-01..22.png`, generadas con
-  `build/make_revision.py`. Ojo: este modelo no puede ver imágenes; el usuario
-  las abre en Finder.
-- Prompt cerrado para Claude (solo lectura, sin ejecutar ni editar) en
-  `docs/REVISION-CLAUDE.md`: portada/escenas, `MS`/`BUSCADA`, forma de la música,
-  restos de GOLPE ATLÁNTICO y bucle de ~30 s.
+- **Pantalla de créditos G.RICH + portada final (`tools/grich_splash.png`, `tools/title_art.png`, `tools/scenes.py`, `src/foot.s`)**:
+  - Al arrancar muestra durante ~2,2 s (saltable con cualquier tecla/botón, esperando suelta en `@sdone` para no saltar la portada) el logo 1-bit **G.RICH** con esquinas Art Déco y `MADE BY RICARDO GRAÑA / AKA "G.RICH" / PRESENTS`.
+  - A continuación revela la portada 1-bit `280×192` fiel al collage oficial de GTA VI con cabecera `MADE BY RICARDO GRAÑA - "G.RICH"`, `VICE CITY` y `PULSA UN BOTÓN (LUCÍA/JASON)`. Sin rutas locales externas.
+- **Pulido integral de todas las escenas, tipografía, HUD y sprites**:
+  - `tools/font.py`: glifos `Ó` (ya no parece `6`) y `Ñ` corregidos; moneda cambiada de `€` a **`$`** (`$0350`, `+$2000`).
+  - `tools/scenes.py` + `tools/mock.py` + `tools/assets.py`: deportivo cupé ochentero con alerón (lateral y trasero con lamas y doble escape), remate Art Déco y neón doble en `VICE RADIO`, palmeras recolocadas sin solapes, lancha y cabina/gancho de grúa en `MALIBU`, consola `REC` + magnetófono de bobina abierta en `MALIBU 04`, sol OutRun + haces de luz del faro + palmera en el mirador, cielo de conducción unificado con 2 palmeras, etiqueta `T` de turbo (`s_kmh`) y HUD neutro `SE BUSCA` (`hcol=7`).
+  - `tools/sprites.py` + `src/foot.s` + `src/main.s`: Jason tiene 4 frames propios de carrera (`FR[12..15]`, ya no muta a Lucía al correr), guardia en `16..19`, bengala en `20`, pitido de confirmación al pulsar `←`/`→`, semilla LFSR `rnd=$A7` y `p1/p2=0` en `title` (snare limpio en RAM vacía), `cash` de 4 dígitos limpiado entero en `caught`, y llamas de turbo con `ora` sin borrar el asfalto.
+- **Música de portada y fanfarria (`tools/music.py` + `src/foot.s`)**:
+  - Transcripción real verificada de oído del estribillo desde `1:05` (8 compases / 64 corcheas, ~15,24 s a 126,01 BPM exactos, `C#m`, lead octava 4–5, bajo octavas 1–2, silencio real `-`), y fanfarria `jtab` actualizada al motivo `G#5-B5-D#6-E6-D#6-C#6`.
+  - WAV exacto del `$C030` en `build/revision/intro-melodia.wav` vía `tools/render_intro.py`.
+- **Verificación final (26-12-2026)**:
+  - `tools/fixbr.py`: `ramas OK`.
+  - `tools/build.sh`: `RAM alta (LC)` **8067 / 8186**, `portada+música (TITLE)` **7874 / 8192**, `código+datos (CODE)` **22413 / 24320**.
+  - `tools/bot.py floppy` y `block`: **MISION COMPLETA**, 0 atrapadas; a pie **23,8 FPS**, conduciendo **11,2–11,6 FPS**.
+  - `tools/prof.sh`: **85478 ciclos/fotograma = 11,9 FPS** (mínimos 24 / 11 respetados).
+  - `tools/release.sh` + `tools/checkwav.py`: `web/` regenerada (`web/captura.png` generada directamente desde `scenes.s_title()`, `golpe.dsk`, `golpe.po`, WAVs); `golpe-jugar-seguro.wav` **VERIFICADO, checksum OK**.
+  - Revisión visual completada en `00-splash-grich.png`, `01-portada.png`, `web/captura.png`, `build/scenes.png`, `00-hoja-contacto.png`, `jason-idle.png` y `jason-run.png`.
 
-## Pendiente
+## Pendiente (solo decisión del usuario / hardware real)
 
-- Ver la hoja de contacto y decidir si recortar el bucle de portada.
-- Resumen final: FPS, memoria y qué no se ha probado (audio, A2Pico, Apple IIe
-  real). No subir ni publicar nada sin preguntar.
+- Sin probar todavía en hardware real: carga por audio en un Apple IIe real, tarjeta A2Pico real
+  y Apple IIe real.
+- Decidir si hacer commit/push a PR #2 y merge a `main` (no se ha subido ni publicado nada sin preguntar).

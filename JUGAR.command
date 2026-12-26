@@ -6,6 +6,7 @@ PORT=${PORT:-6502}
 mkdir -p emulador/juego; V=$(stat -f %m web/golpe.dsk); cp web/golpe.dsk "emulador/juego/golpe-$V.dsk"   # nombre nuevo: evita la cache
 URL="http://localhost:$PORT/?machine=iie&boot=1&color=white&s6d1=http%3A%2F%2Flocalhost%3A$PORT%2Fjuego%2Fgolpe-$V.dsk"
 echo "Jugando en: $URL"
+echo "Portada: flechas izquierda/derecha eligen Lucia o Jason; cualquier otra tecla o boton empieza."
 echo "A pie: flechas para correr, arriba salta, abajo se descuelga, ESPACIO roba o usa, Z lanza una bengala."
 echo "Coche: arriba acelera, abajo frena, izquierda/derecha giran, Z turbo, ESPACIO (casi parado) para bajar."
 if curl -s -o /dev/null -f "http://localhost:$PORT/juego/golpe-$V.dsk"; then
