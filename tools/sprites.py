@@ -1,6 +1,6 @@
 import numpy as np, math
 from PIL import Image, ImageDraw
-def person(ph,mode='run',guard=False,Kk=4,zoom=1,hero=0):
+def person(ph,mode='run',guard=False,Kk=4,zoom=1,hero=0,dress=0):
     im=Image.new('L',(44*Kk,50*Kk),0); d=ImageDraw.Draw(im); S=lambda p:(p[0]*Kk,p[1]*Kk)
     def limb(a,b,w,v=255):
         d.line([S(a),S(b)],fill=v,width=int(w*Kk)); q=w/2
@@ -24,7 +24,10 @@ def person(ph,mode='run',guard=False,Kk=4,zoom=1,hero=0):
         if o: limb(sh,e,3,v);limb(e,h,2.2,v)
         limb(hip,kn,4.4,v);limb(kn,an,3.2,v);limb(an,to,2.4,v)
     w=1 if guard else (.7 if hero else 0)
-    d.polygon([S((sh[0]-4-w,sh[1]-2)),S((sh[0]+3.6+w,sh[1]-2)),S((hip[0]+3.6+w,hip[1]+1)),S((hip[0]-3.6-w,hip[1]+1))],fill=255)
+    if dress==0:  # torso completo
+        d.polygon([S((sh[0]-4-w,sh[1]-2)),S((sh[0]+3.6+w,sh[1]-2)),S((hip[0]+3.6+w,hip[1]+1)),S((hip[0]-3.6-w,hip[1]+1))],fill=255)
+    elif dress==1:  # torso solo hasta la cintura (bailarina a media ropa)
+        d.polygon([S((sh[0]-4-w,sh[1]-2)),S((sh[0]+3.6+w,sh[1]-2)),S((hip[0]+3.6+w,hip[1]-6)),S((hip[0]-3.6-w,hip[1]-6))],fill=255)
     hx,hy=sh[0]+1.2,sh[1]-7.4; d.ellipse([*S((hx-4,hy-4.6)),*S((hx+4,hy+4.4))],fill=255)
     if guard:
         d.rectangle([*S((hx-4.5,hy-1.4)),*S((hx+6.5,hy-.4))],fill=0); d.rectangle([*S((hx-4.5,hy-5.6)),*S((hx+4.5,hy-1.6))],fill=255); d.rectangle([*S((hx+3,hy-2.6)),*S((hx+7,hy-1.6))],fill=255)
@@ -52,6 +55,7 @@ _f=np.zeros((50,44),int)
 for y,r in enumerate(('0010100','0111110','1111111','0111110','0010100')):
     for x,c in enumerate(r): _f[y+20,18+x]=int(c)
 FR.append(_f)
+FR.append(person(0,'idle',zoom=.5,dress=1))  # bailarina Malibu (frame 21, a escala 0.5: 104 bytes)
 def pack(a):
     m=a.copy()
     for dy in(-1,0,1):

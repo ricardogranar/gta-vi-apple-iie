@@ -71,6 +71,8 @@ for ch in font.ORDER:
     R=font.rows(ch); f+= [sum(b<<(k+1) for k,b in enumerate(q)) for q in R]+[0]
 by('fontd',f)
 def st(n,t): by(n,font.enc(t)+[255])
+import music as _m
+_m.emit(by, o)   # motor polifonico 2 voces + dembow en CODE (sobrevive a newgame)
 o.close()
 # ---- parte a pie ----
 import scenes, sprites, world
@@ -78,20 +80,20 @@ o=open('build/foot_assets.inc','w')
 for n,f in scenes.SC: by('sc_'+n,world.lz4(scenes.enc(f())))
 def msg(t): assert len(t)<=38,(t,len(t)); return font.enc(t.ljust(38))+[255]
 MS=['ROBA UN COCHE Y ESCAPA','CONDUCE A MALIBU CLUB','INFILTRA EL ALMACÉN MALIBU 04','SUBE: COPIA LA CINTA','¡ESCAPA! ROBA OTRO COCHE','LLEVA LA CINTA AL FARO','MISIÓN COMPLETA: +$2000 (MODO LIBRE)','MODO LIBRE: LEONIDA ES TUYA',
- 'BOTÓN 1: ROBAR EL COCHE','BOTÓN 1: COPIAR LA CINTA','¡TE HAN PILLADO!','DOWNTOWN: FRENA Y PULSA BOTÓN 1','MALIBU: FRENA Y PULSA BOTÓN 1','FARO: FRENA Y PULSA BOTÓN 1','COPIANDO...']
+ 'BOTÓN 1: ROBAR EL COCHE','BOTÓN 1: COPIAR LA CINTA','¡TE HAN PILLADO!','DOWNTOWN: FRENA Y PULSA BOTÓN 1','MALIBU: FRENA Y PULSA BOTÓN 1','FARO: FRENA Y PULSA BOTÓN 1','COPIANDO...','BOTÓN 1: PIDE EL BAILE','BAILE: VESTIDA>MEDIO>DESNUDA',
+ 'VICE RADIO 1: FLOWER (1-3  BOTÓN:FIN)','VICE RADIO 2: AMANECE (1-3 BOTÓN:FIN)','MALIBU CLUB: EOO (1-3  BOTÓN:FIN)']
 for i,t in enumerate(MS): by(f'ms{i}',msg(t))
 o.write('.define MSL '+','.join(f'ms{i}' for i in range(len(MS)))+'\n')
-st('s_hud2','SE BUSCA'); st('s_kmh','KM/H     T'); st('s_ben','BENGALAS '); o.close()  # SE BUSCA neutro (Lucia/Jason); T etiqueta barra turbo
+st('s_hud2','SE BUSCA'); st('s_kmh','KM/H     T'); st('s_ben','BALAS    '); o.close()  # SE BUSCA neutro (Lucia/Jason); T etiqueta barra turbo
 o=open('build/lc_assets.inc','w'); n=len(sprites.FR)
 for i,a in enumerate(sprites.FR): by(f'fr{i}',sprites.pack(a))
 o.write('.define FRL '+','.join(f'fr{i}' for i in range(n))+'\nsprlo: .lobytes FRL\nsprhi: .hibytes FRL\n'); o.close()
 
-# ---- intro G.RICH, portada y música: adaptación Apple IIe de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard & The Lizard Wizard, GTA VI) ----
-import music
+# ---- intro G.RICH y portada (la musica polifonica vive en CODE para sonar en todas las fases) ----
 o=open('build/title_assets.inc','w')
 def hgr(im):
     b=scenes.enc(im); m=bytearray(8192)
     for y in range(192):
         a=((y&7)<<10)+(((y>>3)&7)<<7)+(y>>6)*40; m[a:a+40]=b[y*40:y*40+40]
     return world.lz4(bytes(m))
-by('spic',hgr(scenes.s_splash())); by('tpic',hgr(scenes.s_title())); music.emit(by); o.close()
+by('spic',hgr(scenes.s_splash())); by('tpic',hgr(scenes.s_title())); o.close()
