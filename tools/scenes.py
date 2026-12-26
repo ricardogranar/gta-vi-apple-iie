@@ -118,7 +118,12 @@ def s_puerto():
     d.line([161,54,161,58],fill=W); d.line([161,58,158,60],fill=W)  # gancho sobre contenedor
     street(im,d)
     cont(d,84,120,56,28,B); cont(d,140,120,63,28,O); cont(d,140,92,63,28,G); cont(d,203,120,63,28,V); cont(d,203,92,63,28,B); cont(d,203,64,63,28,O)
-    d.rectangle([150,99,192,111],fill=K,outline=W); text(d,'MALIBU',154,102,W); return im  # Malibu Club
+    d.rectangle([150,99,192,111],fill=K,outline=W); text(d,'MALIBU',154,102,W)  # Malibu Club
+    # Escenario del club (plataforma y=120 ya existente): tarima, tubo, bailarina y neón
+    d.rectangle([42,116,70,119],fill=K,outline=W); d.rectangle([42,115,70,116],fill=W)
+    d.line([56,92,56,115],fill=W,width=2); d.line([56,92,52,88],fill=W,width=2)  # tubo (la bailarina es sprite 21, dibujado por fdraw)
+    text(d,'STRIP',44,106,W)
+    return im
 def s_almacen():
     im,d=new(); r=random.Random(9)
     for y in range(0,148,8):

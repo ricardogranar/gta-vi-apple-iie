@@ -130,6 +130,8 @@ newgame: stz mis
  stz sig
  stz seg
  stz pos
+ stz radcue
+ stz rkey
  lda #$A7
  sta rnd
  ldx #3
@@ -219,14 +221,14 @@ hudline: lda pg
  jsr print
  stz k0
 : lda k0
- cmp fam
+ cmp ammo
  lda #GBOX
  bcc :+
  lda #GLOW
 : jsr putc
  inc k0
  lda k0
- cmp #3
+ cmp #6
  bne :--
  rts
 GEUR=63
@@ -258,7 +260,10 @@ showmsg: cmp curm
  ldy td
  jmp print
 ; --- escena ---
-footenter: sta scn
+footenter: stz radmode
+ stz radcue
+ stz rkey
+ sta scn
  lda #148
  sta ny
  lda #1
@@ -272,6 +277,9 @@ loadscene: stz fmode
  stz gst
  lda #3
  sta fam
+ lda #6
+ sta ammo
+ stz strip
  ldx scn
  lda sclo,x
  sta mp
@@ -302,6 +310,8 @@ loadscene: stz fmode
 : lda scn        ; avance de mision al llegar
  cmp #NPUERTO
  bne :+
+ lda #3           ; stinger polifonico EoO al entrar en Malibu Club
+ sta radcue
  lda mis
  cmp #1
  bne @k
@@ -323,6 +333,8 @@ loadscene: stz fmode
  inc cash
  inc cash
  stz sig
+ lda #1           ; cierre polifonico Flower in a Hurricane en el Faro
+ sta radcue
  jsr jingle
 @k: lda #$FF
  sta curm
@@ -350,6 +362,7 @@ fmain: jsr input
  lda mis
  sta wantm
  jsr updnora
+ jsr shoot
  jsr flare
  jsr updguard
  jsr actions
@@ -362,6 +375,7 @@ fmain: jsr input
 : bit $C019
  bmi :-
  jsr swap
+ jsr radiocheck
  lda busted
  beq fmain
 caught: stz busted
@@ -613,8 +627,309 @@ ggx: .byte 130,200,235,0
 gmin: .byte 20,96,146,0
 gmaxt: .byte 150,250,245,0
 carx: .byte 222,0,0,212
+dancerx: .byte 64,53,42    ; posiciones de la bailarina en la tarima (strip 0,1,2)
 sclo: .byte <sc_calle,<sc_puerto,<sc_almacen,<sc_mirador
 schi: .byte >sc_calle,>sc_puerto,>sc_almacen,>sc_mirador
+; --- pistola: boton 0 con balas; sin balas cae en la bengala (flare) ---
+shoot: lda ammo
+ beq @r
+ lda b0
+ jpl @r
+ lda b0p
+ jmi @r
+ dec ammo
+ jsr hudline
+ lda #6
+ jsr beep
+ lda gon
+ beq @r
+ lda ny
+ sec
+ sbc gy
+ cmp #46
+ bcs @r
+ sec
+ lda nx
+ sbc gx
+ bpl :+
+ eor #$FF
+ inc
+: cmp #12
+ bcs @r
+@h: lda #110
+ sta gst
+ stz gmode
+ lda #70
+ jsr beep
+@r: rts
+; --- VICE RADIO / motor polifonico 2 voces PWM + dembow en CODE ($C030) ---
+; mflags: bit7=portada (flechas Lucia/Jason), bit6=permite 1/2/3, bit5=esperar suelta boton
+radiocheck: lda radcue
+ beq @chkkey
+ dec
+ sta mtrk
+ stz radcue
+ lda #8           ; 1 compas (8 corcheas, ~2.35-2.5s), saltable al instante
+ sta mlim
+ lda #$20         ; esperar suelta del boton inicial antes de saltar con boton
+ sta mflags
+ bra @run
+@chkkey: lda rkey
+ beq @ret
+ stz rkey
+ lda radmode      ; emisora por defecto segun zona: coche=Amanece, Malibu=EoO, resto=Flower
+ bne @rk1
+ lda scn
+ cmp #NPUERTO
+ beq @rk2
+ stz mtrk
+ bra @rgo
+@rk1: lda #1
+ sta mtrk
+ bra @rgo
+@rk2: lda #2
+ sta mtrk
+@rgo: stz mlim    ; bucle infinito hasta pulsar boton / R / Espacio / Return
+ lda #$60         ; permite 1/2/3 + esperar suelta inicial
+ sta mflags
+@run: lda mtrk
+ clc
+ adc #17
+ jsr showmsg
+ jsr playtrack
+ lda #$FF         ; restaurar mensaje normal de mision/zona en el siguiente fotograma
+ sta curm
+ stz rkey
+ stz btnp
+@ret: rts
+playtitle: stz mtrk
+ stz mlim
+ lda #$C0         ; portada: flechas Lucia/Jason + 1/2/3 emisoras
+ sta mflags
+ jsr playtrack
+ sta $C010
+: lda $C061       ; esperar a que suelte el boton
+ ora $C062
+ bmi :-
+ jmp newgame
+mload: ldx mtrk
+ lda trllo,x
+ sta mlp
+ lda trlhi,x
+ sta mlp+1
+ lda trblo,x
+ sta mbp
+ lda trbhi,x
+ sta mbp+1
+ lda trspd,x
+ sta mspd
+ stz mst
+ stz last
+ stz e1
+ stz e2
+ stz f1
+ stz f1+1
+ stz f2
+ stz f2+1
+ stz p1
+ stz p1+1
+ stz p2
+ stz p2+1
+ rts
+playtrack: lda #$A7 ; semilla LFSR para snare limpio
+ sta rnd
+ sta $C010
+ jsr mload
+mstep: ldy mst
+ lda (mlp),y
+ beq @b
+ tax
+ lda nlo,x
+ sta f1
+ lda nhi,x
+ sta f1+1
+ stz e1
+ lda f1
+ ora f1+1
+ bne @b           ; nota normal: el fasor sigue avanzando
+ stz p1           ; '-' (incremento 0): fasor a cero -> silencio real
+ stz p1+1
+@b: lda (mbp),y
+ beq @c
+ tax
+ lda nlo,x
+ sta f2
+ lda nhi,x
+ sta f2+1
+ stz e2
+ lda f2
+ ora f2+1
+ bne @c
+ stz p2
+ stz p2+1
+@c: stz sbk
+mcont: ldx e1
+ lda env1,x
+ sta d1
+ cpx #47
+ bcs :+
+ inc e1
+: ldx e2
+ lda env2,x
+ sta d2
+ cpx #47
+ bcs :+
+ inc e2
+: ldx mtrk
+ lda trdrm,x
+ bne @dmb
+ lda sbk          ; disco 4/4 (Flower): kick en mst&3==0, snare en ==2
+ bne tone
+ lda mst
+ and #3
+ bne :+
+ jmp kick
+: cmp #2
+ bne tone
+ jmp snare
+@dmb: lda mst     ; dembow regueton (Amanece / EoO): 1, 1-a, 2, 2-&, 3, 3-a, 4, 4-&
+ and #3
+ beq @dk
+ cmp #2
+ beq @dk
+ cmp #3
+ beq @ds0
+ lda sbk          ; corchea 1/5: snare en semicorchea sincopada (sbk==8)
+ cmp #8
+ bne tone
+ jmp snare
+@dk: lda sbk
+ bne tone
+ jmp kick
+@ds0: lda sbk
+ bne tone
+ jmp snare
+tone: ldx mspd    ; mspd x 80 ciclos/subdivision (189=126BPM, 237=102BPM, 255=95BPM)
+@l: clc           ; 80 ciclos exactos por muestra
+ lda p1
+ adc f1
+ sta p1
+ lda p1+1
+ adc f1+1
+ sta p1+1
+ cmp d1
+ lda #0
+ rol
+ sta t0
+ clc
+ lda p2
+ adc f2
+ sta p2
+ lda p2+1
+ adc f2+1
+ sta p2+1
+ cmp d2
+ lda #0
+ rol
+ eor t0
+ cmp last
+ beq @same
+ sta last
+ sta $C030
+ bra @j
+@same: nop
+ nop
+ bit t0           ; 80 ciclos tambien sin cambio de bit
+@j: dex
+ bne @l
+mnext: lda $C061
+ ora $C062
+ bmi @btn
+ lda mflags       ; botones sueltos: limpiar bit 5 de espera
+ and #$DF
+ sta mflags
+ bra @kbd
+@btn: lda mflags  ; si bit 5 activo, ignorar boton mantenido de la accion previa
+ and #$20
+ bne @kbd
+ rts              ; boton nuevo: salir de playtrack
+@kbd: lda $C000
+ bpl @go
+ sta $C010
+ and #$7F
+ bit mflags       ; portada (bit 7): flechas Lucia / Jason
+ bpl @chk13
+ cmp #$08
+ beq @lucia
+ cmp #$15
+ beq @jason
+@chk13: bit mflags ; bit 6: teclas 1/2/3 cambian emisora en vivo
+ bvc @exit
+ cmp #'1'
+ bcc @exit
+ cmp #'4'
+ bcs @exit
+ sec
+ sbc #'1'
+ sta mtrk
+ jsr mload
+ bit mflags       ; si estamos en VICE RADIO (no portada), actualizar banner
+ bmi @swj
+ lda mtrk
+ clc
+ adc #17
+ jsr showmsg
+@swj: jmp mstep
+@lucia: stz hero
+ lda #65
+ jsr beep
+ bra @go
+@jason: lda #2
+ sta hero
+ lda #95
+ jsr beep
+@go: inc sbk
+ lda sbk
+ cmp #16
+ bne mcj
+ lda mlim         ; si hay limite de corcheas (stinger), descontar
+ beq @nolim
+ dec mlim
+ beq @exit
+@nolim: ldx mtrk
+ lda mst
+ inc
+ cmp trlen,x
+ bne :+
+ lda #0
+: sta mst
+ jmp mstep
+@exit: sta $C010
+ rts
+mcj: jmp mcont
+kick: ldy #30
+@a: bit $C030
+ tya
+ asl
+ tax
+: dex
+ bne :-
+ iny
+ iny
+ iny
+ cpy #96
+ bcc @a
+ jmp mnext
+snare: ldy #150
+@a: jsr random
+ bmi :+
+ bit $C030
+: ldx #14
+: dex
+ bne :-
+ dey
+ bne @a
+ jmp mnext
 ; --- guardia ---
 flare: lda flife      ; bengala: boton 0
  bne @mv
@@ -798,7 +1113,34 @@ updguard: lda gon
  stz gmode
  rts
 ; --- acciones ---
-actions: lda ny
+actions: lda scn          ; baile en la tarima de Malibu (plataforma y=120)
+ cmp #NPUERTO
+ bne @car
+ lda ny
+ cmp #120
+ bne @car
+ lda nx+1
+ bne @car
+ lda nx
+ cmp #42
+ bcc @car
+ cmp #71
+ bcs @car
+ lda act
+ bpl @car
+ lda strip
+ cmp #2
+ bne :+
+ stz strip
+ lda #60
+ jsr beep
+ bra @car
+: inc strip
+ lda #50
+ jsr beep
+ lda #16
+ sta wantm
+@car: lda ny
  cmp #148
  bne @term
  ldx scn
@@ -964,7 +1306,19 @@ fdraw: lda pi
  sta dm
  lda #FLARE
  jsr drawspr
-@nofl: inc de
+@nofl: lda scn          ; bailarina de Malibu: se desplaza por la tarima con el baile
+ cmp #NPUERTO
+ bne @nod
+ ldx strip
+ lda dancerx,x
+ sta dx0
+ stz dx0+1
+ lda #120
+ sta dy8
+ stz dm
+ lda #21
+ jsr drawspr
+@nod: inc de
  lda gon
  beq @nog
  lda gst          ; aturdido: parpadea
@@ -1405,160 +1759,7 @@ title: lda #<spic       ; pantalla de creditos G.RICH (~2,2 s, saltable)
  lda #$40
  jsr unlzto
  sta $C010
- lda #$A7           ; semilla LFSR para snare limpio en RAM a cero
- sta rnd
  stz hero
- stz mst
- stz last
- stz e1
- stz e2
- stz f1
- stz f1+1
- stz f2
- stz f2+1
- stz p1
- stz p1+1
- stz p2
- stz p2+1
-mstep: ldx mst
- lda mlead,x
- beq @b
- tay
- lda nlo,y
- sta f1
- lda nhi,y
- sta f1+1
- stz e1
- lda f1
- ora f1+1
- bne @b          ; nota normal: el fasor sigue avanzando
- stz p1          ; '-' (incremento 0): fasor a cero -> silencio real
- stz p1+1
-@b: lda mbass,x
- beq @c
- tay
- lda nlo,y
- sta f2
- lda nhi,y
- sta f2+1
- stz e2
- lda f2
- ora f2+1
- bne @c          ; nota normal: el fasor sigue avanzando
- stz p2          ; '-' (incremento 0): fasor a cero -> silencio real
- stz p2+1
-@c: stz sbk
-mcont: ldx e1
- lda env1,x
- sta d1
- cpx #47
- bcs :+
- inc e1
-: ldx e2
- lda env2,x
- sta d2
- cpx #47
- bcs :+
- inc e2
-: lda sbk
- bne tone
- lda mst          ; percusion en la primera fraccion
- and #3
- bne :+
- jmp kick
-: cmp #2
- bne tone
- jmp snare
-tone: ldx #189          ; 189 x 80 ciclos = 15120 ciclos/subdivision: 126 BPM
-@l: clc              ; 80 ciclos exactos por muestra
- lda p1
- adc f1
- sta p1
- lda p1+1
- adc f1+1
- sta p1+1
- cmp d1
- lda #0
- rol
- sta t0
- clc
- lda p2
- adc f2
- sta p2
- lda p2+1
- adc f2+1
- sta p2+1
- cmp d2
- lda #0
- rol
- eor t0
- cmp last
- beq @same
- sta last
- sta $C030
- bra @j
-@same: nop
- nop
- bit t0           ; 80 ciclos tambien sin cambio de bit (sin esto: 83)
-@j: dex
- bne @l
-mnext: lda $C061        ; flecha izq: Lucia (0); flecha der: Jason (2); otra tecla/boton: jugar
- ora $C062
- bmi tdone
- lda $C000
- bpl @go
- sta $C010
- and #$7F
- cmp #$08
- beq @lucia
- cmp #$15
- beq @jason
- bra tdone
-@lucia: stz hero
- lda #65
- jsr beep
- bra @go
-@jason: lda #2
- sta hero
- lda #95
- jsr beep
-@go: inc sbk
- lda sbk
- cmp #16
- bne mcj
- lda mst
- inc
- and #63          ; bucle del estribillo: 64 corcheas (8 compases)
- sta mst
- jmp mstep
-mcj: jmp mcont
-kick: ldy #30
-@a: bit $C030
- tya
- asl
- tax
-: dex
- bne :-
- iny
- iny
- iny
- cpy #96
- bcc @a
- bra mnext
-snare: ldy #150
-@a: jsr random
- bmi :+
- bit $C030
-: ldx #14
-: dex
- bne :-
- dey
- bne @a
- bra mnext
-tdone: sta $C010
-: lda $C061         ; esperar a que suelte el boton
- ora $C062
- bmi :-
- jmp newgame
+ jmp playtitle
 .include "title_assets.inc"
 .code

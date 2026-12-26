@@ -96,7 +96,12 @@ start: sei
  jsr tables
  jsr ftables
  jmp title
-driveinit: lda #$20
+driveinit: lda #1
+ sta radmode
+ lda #2           ; stinger polifonico Amanece tras pintar la carretera
+ sta radcue
+ stz rkey
+ lda #$20
  jsr setup
  lda #$40
  jsr setup
@@ -157,6 +162,7 @@ main: jsr input
  jsr turbohud
  jsr drivelogic
  jsr swap
+ jsr radiocheck
  lda busted
  beq main
  jmp caught
@@ -306,7 +312,16 @@ input: lda pi          ; un eje por fotograma: el otro ya se ha agotado
 : tax
  jsr pread
  sty jx,x
- lda $C010      ; teclado: bit 7 = tecla mantenida
+ lda $C000      ; tecla R: abrir VICE RADIO (detecta pulsacion rapida antes de limpiar $C010)
+ bpl @nok
+ and #$5F
+ cmp #'R'
+ bne @nok
+ sta $C010
+ lda #1
+ sta rkey
+ rts
+@nok: lda $C010 ; teclado: bit 7 = tecla mantenida
  bpl @r
  lda $C000
  and #$7F

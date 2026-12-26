@@ -55,6 +55,17 @@ thr: .res 1
 dth: .res 1
 typ: .res 1
 flife: .res 1
+ammo: .res 1
+radcue: .res 1
+rkey: .res 1
+radmode: .res 1
+strip: .res 1
+mtrk: .res 1
+mlim: .res 1
+mspd: .res 1
+mflags: .res 1
+mlp: .res 2
+mbp: .res 2
 fx: .res 2
 fy: .res 1
 fdir: .res 1
