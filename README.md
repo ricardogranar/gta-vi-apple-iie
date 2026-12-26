@@ -1,12 +1,20 @@
-# GOLPE ATLÁNTICO
+# GTA VI — VICE CITY (Apple IIe)
 
-Juego original de mundo abierto y robos para **Apple IIe Enhanced de 128 KB**, escrito en
-ensamblador 65C02 y pensado para pantalla monocroma. Cabe en un disquete de 5,25".
+Reinterpretación de *Grand Theft Auto VI* para **Apple IIe Enhanced de 128 KB**, en
+ensamblador 65C02 y pantalla monocroma (280×192), por **Ricardo Graña («G.RICH»)**. Cabe
+en un disquete de 5,25".
 
 ![Portada](web/captura.png)
 
-Nora, mensajera y mecánica, se enfrenta a OMNIA, la empresa que controla la red de una isla
-volcánica. Se conduce en tercera persona y se recorre a pie en vista lateral.
+Al arrancar muestra la pantalla de créditos **G.RICH** (~2,2 s, saltable) seguida de la
+portada de **GTA VI / Vice City**. Lucía Caminos y Jason Duval (seleccionables en la
+portada con `←` / `→`) roban coches y copian una cinta en Leonida / Vice City: Downtown
+(`VICE RADIO`), Malibu Club, almacén `MALIBU 04` y el faro como final. La portada suena
+al estribillo de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard &
+The Lizard Wizard): bucle de 8 compases / 64 corcheas (~15,2 s a 126 BPM) a dos voces y
+percusión por el altavoz `$C030`, con fanfarria de objetivo a juego. Se conduce en tercera
+persona y se recorre a pie en vista lateral. El nivel de búsqueda aparece como **SE BUSCA**
+(0–5 barras) y el dinero en **$**.
 
 ## Probarlo en el Mac
 
@@ -20,6 +28,7 @@ tools/setup.sh      # solo la primera vez en cada clon
 
 | | A pie | En coche |
 |---|---|---|
+| Flechas ← / → en la portada | elegir Lucía (por defecto) o Jason | — |
 | Palanca / flechas | correr, saltar, descolgarse | acelerar, frenar, girar |
 | Botón 0 / Z | bengala (aturde al guardia) | turbo |
 | Botón 1 / Espacio | robar o usar | bajar (casi parado) |

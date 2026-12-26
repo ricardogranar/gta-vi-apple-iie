@@ -1,4 +1,4 @@
-# Bocetos a resolucion real (280x192, 1 bit) de las dos vistas de GOLPE ATLANTICO
+# Bocetos a resolucion real (280x192, 1 bit) y sprite trasero del deportivo de GTA VI / VICE CITY
 import numpy as np, math, random
 from PIL import Image, ImageDraw
 from font import rows
@@ -15,16 +15,23 @@ def hud(d,obj,bars):
     for i in range(5):
         b=[186+i*9,BOT+25-i*3,191+i*9,BOT+25]; d.rectangle(b,fill=1 if i<bars else 0,outline=1)
 def car_rear():
+    # Deportivo 80s estilo Cheetah/Testarossa (62x34): carroceria ancha, aleron, rejilla y doble escape
     im=Image.new('1',(62,34),0); d=ImageDraw.Draw(im); m=Image.new('1',(62,34),0); q=ImageDraw.Draw(m)
-    body=[(3,14),(10,12),(17,2),(44,2),(51,12),(58,14),(60,18),(60,28),(1,28),(1,18)]
-    for p in (d,q): p.polygon(body,fill=1)
-    for x in (4,47):
+    body=[(2,15),(9,11),(17,3),(44,3),(52,11),(59,15),(61,19),(61,28),(0,28),(0,19)]
+    for p in (d,q):
+        p.polygon(body,fill=1)
+        p.rectangle([4,11,57,13],fill=1)  # aleron trasero ancho
+    for x in (3,48):
         q.rectangle([x,27,x+10,33],fill=1); d.rectangle([x,29,x+10,33],fill=1); d.rectangle([x+2,29,x+8,31],fill=0)
-    d.polygon([(19,4),(42,4),(47,12),(14,12)],fill=0); d.line([(24,11),(30,5)],fill=1); d.line([(27,11),(33,5)],fill=1)
-    d.line([4,15,57,15],fill=0)
-    for x in (4,44): d.rectangle([x,18,x+13,22],fill=0); d.rectangle([x+2,19,x+11,21],fill=1); d.line([x+6,19,x+6,21],fill=0)
-    d.rectangle([23,18,38,23],fill=0,outline=0); d.rectangle([24,19,37,22],fill=1)
-    d.line([2,25,59,25],fill=0)
+    d.polygon([(19,5),(42,5),(46,11),(15,11)],fill=0)  # luneta con lamas 80s
+    for yy in (7,9): d.line([(17,yy),(44,yy)],fill=1)
+    d.line([2,15,59,15],fill=0)
+    for x in (3,42):  # pilotos traseros anchos con rejilla
+        d.rectangle([x,17,x+16,22],fill=0); d.rectangle([x+2,18,x+14,21],fill=1)
+        for lx in (x+6,x+10): d.line([lx,18,lx,21],fill=0)
+    d.rectangle([23,18,38,23],fill=0); d.rectangle([25,19,36,22],fill=1)  # matricula
+    d.line([1,25,60,25],fill=0)
+    for x in (15,43): d.rectangle([x,26,x+3,28],fill=0)  # doble escape
     return im,m
 def drive():
     im=Image.new('1',(W,H),0); d=ImageDraw.Draw(im); r=random.Random(4)
