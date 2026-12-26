@@ -1,0 +1,16 @@
+run 400
+regs
+shot build/a.ppm
+btn 0 1
+flips 60 900
+regs
+shot build/b.ppm
+joy 255 127
+flips 14 200
+joy 127 127
+flips 60 900
+regs
+shot build/c.ppm
+flips 60 900
+regs
+shotc build/d.ppm
