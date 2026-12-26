@@ -1,4 +1,4 @@
-# Escenarios a pie de GOLPE ATLANTICO en hi-res de color (280x160). Arte original.
+# Escenarios a pie de GTA VI / VICE CITY (Leonida) en hi-res de color (280x160). Arte original; geometría y plataformas sin cambios.
 import numpy as np, math, random
 from PIL import Image, ImageDraw
 from font import rows
@@ -74,7 +74,7 @@ def s_calle():
     for i,x in enumerate((74,102,132)):
         for j,y in enumerate((26,52)): window(d,x,y,16,16,2 if (i+j)%2 else 0)
     window(d,254,66,14,16,0)
-    d.rectangle([70,76,158,91],fill=K,outline=W); text(d,'RADIO BRASA',82,80)
+    d.rectangle([70,76,158,91],fill=K,outline=W); text(d,'VICE RADIO',82,80)  # emisora de Leonida
     d.rectangle([104,95,126,132],fill=K,outline=W); d.rectangle([108,99,122,113],fill=B,outline=W); d.rectangle([120,117,122,119],fill=W)
     for x in (72,132): d.rectangle([x,98,x+24,122],fill=K,outline=W); d.polygon([(x+4,120),(x+14,100),(x+20,100),(x+10,120)],fill=B)
     d.rectangle([6,96,56,132],fill=K,outline=W)
@@ -98,7 +98,7 @@ def s_puerto():
     d.line([150,24,150,52],fill=W); d.line([170,24,170,52],fill=W); d.rectangle([140,53,182,54],fill=W)
     street(im,d)
     cont(d,84,120,56,28,B); cont(d,140,120,63,28,O); cont(d,140,92,63,28,G); cont(d,203,120,63,28,V); cont(d,203,92,63,28,B); cont(d,203,64,63,28,O)
-    d.rectangle([153,99,188,111],fill=K,outline=W); text(d,'OMNIA',156,102,W); return im
+    d.rectangle([153,99,188,111],fill=K,outline=W); text(d,'MALIBU',154,102,W); return im  # Malibu Club
 def s_almacen():
     im,d=new(); r=random.Random(9)
     for y in range(0,148,8):
@@ -116,7 +116,7 @@ def s_almacen():
         for y in range(54,88,6): d.rectangle([x+3,y,x+13,y+2],fill=G); d.rectangle([x+16,y,x+18,y+2],fill=W if (y//6+x)%2 else O)
     d.rectangle([40,58,76,91],fill=K,outline=W); d.rectangle([44,62,72,80],fill=G); d.rectangle([47,65,69,77],fill=K); text(d,'OK',52,68,W); d.rectangle([38,84,78,86],fill=W)
     for x in (92,190): d.line([x,0,x,14],fill=W); d.polygon([(x-10,20),(x-4,14),(x+4,14),(x+10,20)],fill=W); d.rectangle([x-7,21,x+7,22],fill=O)
-    d.rectangle([180,104,240,118],fill=K,outline=W); text(d,'OMNIA 04',187,108)
+    d.rectangle([180,104,240,118],fill=K,outline=W); text(d,'MALIBU 04',187,108)
     d.rectangle([0,148,279,159],fill=K); d.rectangle([0,148,279,150],fill=W); dith(im,(0,152,279,157),W,lambda x,y:(x+y*2)%8<3); return im
 def s_mirador():
     im,d=new(); dusk(im); r=random.Random(2)
@@ -190,7 +190,7 @@ def s_title():
     for y in range(h):
         for x in range(w):
             if m[y,x] and 0<=y+78<182 and x+196<280: im.putpixel((x+196,y+78),W if a[y,x] else K)
-    logo(im,'GOLPE',54,3,5,4,.18); logo(im,'ATL\u00c1NTICO',18,42,4,3,.18)
+    logo(im,'GTA VI',54,3,5,4,.18); logo(im,'VICE CITY',18,42,4,3,.18)
     d.rectangle([0,184,279,191],fill=K); text(d,'PULSA UN BOT\u00d3N',98,184); return im
 SC=[('calle',s_calle),('puerto',s_puerto),('almacen',s_almacen),('mirador',s_mirador)]
 def pat(p,x,y):

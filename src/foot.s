@@ -1,4 +1,4 @@
-; ===== Parte a pie: escenas, animacion, guardias, robo de coches =====
+; ===== GTA VI / VICE CITY: parte a pie - escenas (calle, Malibu Club, almacen Malibu 04, faro), guardias, robo de coches. Protagonista: Lucia Caminos. =====
 .bss
 cash: .res 4
 fn: .res 2
@@ -438,7 +438,7 @@ getact: lda $C061     ; b0: boton 0 o tecla Z
  sta act
  stx btnp
  rts
-; --- protagonista ---
+; --- protagonista: Lucia Caminos (etiqueta updnora conservada por compatibilidad interna) ---
 updnora: stz mov
  lda jx
  cmp #80

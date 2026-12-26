@@ -1,4 +1,4 @@
-; GOLPE ATLANTICO - motor de conduccion en tercera persona (65C02)
+; GTA VI / VICE CITY (Leonida) - motor de conduccion en tercera persona (65C02). Protagonista: Lucia Caminos; aliado: Jason Duval.
 .setcpu "65C02"
 .macpack longbranch
 HOR=85

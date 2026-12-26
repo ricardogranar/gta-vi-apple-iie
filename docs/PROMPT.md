@@ -1,15 +1,17 @@
-# Proyecto: GOLPE ATLÁNTICO, juego para Apple IIe Enhanced
+# Proyecto: GTA VI — VICE CITY, juego para Apple IIe Enhanced
 
 Trabaja en la raíz de este repositorio, en una rama nueva. En un clon recién hecho ejecuta
 primero tools/setup.sh. Háblame en español y explica las cosas sin dar por hecho que sé de retro.
 
 ## Qué es
-Juego ORIGINAL de mundo abierto y robos en una isla volcánica, en ensamblador 65C02.
-Nombre, historia, personajes, arte y música son propios y deben seguir siéndolo: no uses
-nombres, personajes, mapas, logos ni melodías de GTA ni de otros juegos o canciones.
-- Protagonista: Nora, mensajera y mecánica. Villano: OMNIA, la empresa que controla la red.
-- El nivel de búsqueda es la SEÑAL (0-5 barras).
+Reinterpretación de *Grand Theft Auto VI* en Leonida / Vice City, en ensamblador 65C02.
+Lore y personajes de referencia GTA V: Michael en Malibu, Trevor en el faro.
+- Protagonista: Lucía Caminos. Aliado: Jason Duval. Emisora: VICE RADIO.
+- El nivel de búsqueda es la BUSCADA (0-5 barras; HUD `s_hud2`).
 - Dos vistas: conducción en tercera persona y parte a pie lateral, con animación fluida.
+- Música de portada: «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard
+  & The Lizard Wizard), arreglo de 16 compases de 8 corcheas en `tools/music.py`
+  (C#m, ~126 BPM, coro G#-F#-E-C#); no tocar `mstep` en `src/foot.s` salvo necesidad.
 
 ## Mi equipo
 - Apple IIe Enhanced europeo (PAL), 128 KB, pantalla MONOCROMA. Diseña para blanco y
@@ -27,8 +29,10 @@ Hazlo por partes jugables y enséñame capturas de cada una.
 
 ## Lo que ya funciona
 - Portada con música a dos voces y percusión.
-- Misión 1: robar coche > puerto > almacén OMNIA > copiar la cinta > huir > mirador.
-- Escenas: 0 calle, 1 puerto, 2 almacén, 3 mirador. Un guardia por escena como máximo.
+- Misión 1: robar auto > Malibu Club > almacén Malibu 04 > copiar la cinta > huir > faro.
+- Escenas: 0 calle (Downtown), 1 puerto (Malibu Club), 2 almacén (Malibu 04), 3 mirador
+  (faro). Nombres internos `sc_calle/sc_puerto/sc_almacen/sc_mirador` y geometría sin cambios.
+  Un guardia por escena como máximo.
 - A pie: palanca corre, arriba salta, abajo se descuelga, botón 0 bengala (3 por escena),
   botón 1 roba o usa. En coche: adelante acelera, atrás frena, botón 0 turbo, botón 1 baja.
   Teclado: flechas, Z = botón 0, Espacio = botón 1.
@@ -65,7 +69,7 @@ ajustar setup.sh, build.sh, release.sh y run.sh.
 ## Memoria (es el límite principal)
 - La imagen se carga seguida desde $2000: TITLE $2000-$3FFF, LC $4000-$5FFF (se copia a
   $E000), CODE desde $6000 hasta $BEFF.
-- Ocupado: CODE 21974 de 24320, LC 5927 de 8186, TITLE 4929 de 8192. TITLE se pierde al
+- Ocupado (tras la conversión a GTA VI): CODE 21971 de 24320, LC 5927 de 8186, TITLE 4910 de 8192. TITLE se pierde al
   empezar a jugar, porque $2000 es la página gráfica 1.
 - $0800-$1EFF son variables y tablas. En memoria auxiliar, $2000-$38FF guarda el fondo de
   la escena; el código actual no usa $3900-$BFFF auxiliar (unos 34 KB).
@@ -87,7 +91,8 @@ ajustar setup.sh, build.sh, release.sh y run.sh.
   Recalcúlalo si crece el juego.
 
 ## Rendimiento actual
-A pie unos 24 FPS, conduciendo unos 11. No bajes de ahí; si puedes, sube la conducción.
+Medido con el bot tras la conversión: a pie 23.8 FPS, conduciendo 11.3–11.6 FPS
+(`tools/prof.sh`: 85370 ciclos/fotograma = 11.9 FPS). No bajes de ahí; si puedes, sube la conducción.
 
 ## Cómo sabré que está bien
 - El bot, ampliado, completa todas las misiones desde floppy y desde block.

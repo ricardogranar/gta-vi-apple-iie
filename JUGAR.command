@@ -1,5 +1,5 @@
 #!/bin/sh
-# Doble clic: abre Golpe Atlantico en un Apple IIe emulado (Apple2TS) en el navegador
+# Doble clic: abre GTA VI / Vice City en un Apple IIe emulado (Apple2TS) en el navegador
 cd "$(dirname "$0")" || exit 1
 PORT=${PORT:-6502}
 [ -f emulador/index.html ] || { echo "Falta la carpeta emulador/"; exit 1; }

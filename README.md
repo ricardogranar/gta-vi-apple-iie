@@ -1,12 +1,16 @@
-# GOLPE ATLÁNTICO
+# GTA VI — VICE CITY (Apple IIe)
 
-Juego original de mundo abierto y robos para **Apple IIe Enhanced de 128 KB**, escrito en
-ensamblador 65C02 y pensado para pantalla monocroma. Cabe en un disquete de 5,25".
+Reinterpretación de *Grand Theft Auto VI* para **Apple IIe Enhanced de 128 KB**, en
+ensamblador 65C02 y pantalla monocroma (280×192). Cabe en un disquete de 5,25".
 
 ![Portada](web/captura.png)
 
-Nora, mensajera y mecánica, se enfrenta a OMNIA, la empresa que controla la red de una isla
-volcánica. Se conduce en tercera persona y se recorre a pie en vista lateral.
+Lucía Caminos, con Jason Duval de aliado, roba coches y copia una cinta en Leonida /
+Vice City: Downtown, el Malibu Club, el almacén Malibu 04 y el faro como final. La
+portada suena a «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard &
+The Lizard Wizard): arreglo de 16 compases a dos voces y percusión por el altavoz `$C030`.
+Se conduce en tercera persona y se recorre a pie en vista lateral. El nivel de búsqueda
+es la **BUSCADA** (0–5 barras).
 
 ## Probarlo en el Mac
 

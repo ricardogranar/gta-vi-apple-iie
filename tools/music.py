@@ -1,11 +1,14 @@
-# Tema original de GOLPE ATLANTICO. Corcheas; '.'=mantener
+# Adaptacion Apple IIe de "Flower in a Hurricane" (Justice feat. Tame Impala, SZA y
+# King Gizzard & The Lizard Wizard, GTA VI). 128 corcheas = 16 compases de 8.
+# Coro sobre G#-F#-E-C# en C#m; bajo generado desde ROOT (un acorde por compas).
+# '.' = mantener la nota anterior.
 N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
 hz=lambda n:440*2**((N.index(n[:-1])+12*(int(n[-1])+1)-69)/12)
-LEAD='''A4 . C5 E5 . D5 C5 .|B4 . C5 . A4 . . .|F4 A4 C5 . E5 . D5 .|B4 . D5 . G5 . F5 E5
-E5 . . C5 D5 . B4 .|C5 . A4 . G4 A4 . .|D5 . F5 . A5 . G5 F5|E5 . . . G#4 . B4 .
-A5 . G5 F5 . C5 F5 .|G5 . F5 D5 . B4 D5 .|E5 . D5 B4 . G4 B4 .|C5 . B4 . A4 . E4 .
-A4 C5 F5 . E5 C5 . A4|B4 D5 G5 . F5 D5 . B4|G#4 B4 E5 . D5 . B4 .|E5 . . . . . E4 G#4'''
-ROOT='A2 A2 F2 G2 A2 A2 D3 E2 F2 G2 E2 A2 F2 G2 E2 E2'.split()
+LEAD='''C#5 . . . G#5 . F#5 .|C#5 . D#5 . F#5 . G#5 .|A5 . G#5 . F#5 . E5 .|C#5 . . . B4 . A4 .
+G#4 G#4 G#4 F#4 F#4 F#4 E4 .|G#4 G#4 G#4 F#4 F#4 F#4 E4 .|G#4 G#4 G#4 F#4 F#4 F#4 E4 E4|G#4 G#4 B4 D#5 D#5 E4 D#4 C#4
+F#4 E4 F#4 E4 F#4 E4 F#4 G#4|F#4 E4 . . A4 . B4 F#4|G#4 G#4 G#4 F#4 F#4 F#4 E4 .|G#4 G#4 G#4 F#4 F#4 F#4 E4 .
+G#4 G#4 G#4 F#4 F#4 F#4 E4 E4|G#4 B4 D#5 D#5 D#5 E5 D#5 C#5|D#5 C#5 C#5 . . . . .|C#5 . . G#5 . F#5 E5 C#5'''
+ROOT='C#2 C#2 B1 A1 C#2 C#2 C#2 F#2 C#2 A1 C#2 C#2 C#2 F#2 A1 C#2'.split()
 CY=80; CLK=1015625
 def data():
     lead=LEAD.replace('|',' ').split(); bass=[]

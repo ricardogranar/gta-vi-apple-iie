@@ -78,22 +78,22 @@ for ch in font.ORDER:
     R=font.rows(ch); f+= [sum(b<<(k+1) for k,b in enumerate(q)) for q in R]+[0]
 by('fontd',f)
 def st(n,t): by(n,font.enc(t)+[255])
-st('s_obj','LLEVA EL ORDENADOR A LA RADIO'); st('s_hud','€0350      KM/H 000'); o.close()
+st('s_obj','LLEVA LA CINTA AL FARO'); st('s_hud','€0350      KM/H 000'); o.close()  # s_obj: sin uso en main.s/foot.s (revisado)
 # ---- parte a pie ----
 import scenes, sprites, world
 o=open('build/foot_assets.inc','w')
 for n,f in scenes.SC: by('sc_'+n,world.lz4(scenes.enc(f())))
 def msg(t): assert len(t)<=38,(t,len(t)); return font.enc(t.ljust(38))+[255]
-MS=['ROBA UN COCHE','CONDUCE HASTA EL PUERTO','CUÉLATE EN EL ALMACÉN OMNIA','SUBE Y COPIA LA CINTA','¡ESCAPA! ROBA OTRO COCHE','LLEVA LA CINTA AL MIRADOR','MISIÓN CUMPLIDA: +€2000','MODO LIBRE: LA ISLA ES TUYA',
- 'BOTÓN 1: ROBAR EL COCHE','BOTÓN 1: COPIAR LA CINTA','¡TE HAN PILLADO!','CALLE RADIO: FRENA Y PULSA BOTÓN 1','PUERTO: FRENA Y PULSA BOTÓN 1','MIRADOR: FRENA Y PULSA BOTÓN 1','COPIANDO...']
+MS=['ROBA UN AUTO Y ESCAPA','CONDUCE A MALIBU CLUB','JASON: INFILTRA EL ALMACÉN','SUBE: COPIA LA CINTA','¡ESCAPA! ROBA OTRO COCHE','LLEVA LA CINTA AL FARO','MISIÓN COMPLETA: +€2000','MODO LIBRE: LEONIDA ES TUYA',
+ 'BOTÓN 1: ROBAR EL COCHE','BOTÓN 1: COPIAR LA CINTA','¡TE HAN PILLADO!','DOWNTOWN: FRENA Y PULSA BOTÓN 1','MALIBU: FRENA Y PULSA BOTÓN 1','FARO: FRENA Y PULSA BOTÓN 1','COPIANDO...']
 for i,t in enumerate(MS): by(f'ms{i}',msg(t))
 o.write('.define MSL '+','.join(f'ms{i}' for i in range(len(MS)))+'\n')
-st('s_hud2','SEÑAL'); st('s_kmh','KM/H     '); st('s_ben','BENGALAS '); o.close()
+st('s_hud2','BUSCADA'); st('s_kmh','KM/H     '); st('s_ben','BENGALAS '); o.close()  # BUSCADA: las 5 barras se leen como estrellas de búsqueda
 o=open('build/lc_assets.inc','w'); n=len(sprites.FR)
 for i,a in enumerate(sprites.FR): by(f'fr{i}',sprites.pack(a))
 o.write('.define FRL '+','.join(f'fr{i}' for i in range(n))+'\nsprlo: .lobytes FRL\nsprhi: .hibytes FRL\n'); o.close()
 
-# ---- portada y musica (composicion original) ----
+# ---- portada y música: adaptación Apple IIe de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard & The Lizard Wizard, GTA VI) ----
 import music
 o=open('build/title_assets.inc','w')
 b=scenes.enc(scenes.s_title()); m=bytearray(8192)
