@@ -1,9 +1,10 @@
 # PLAN — GTA VI adaptado a Apple IIe
 
-Estado al 26-12-2026: **conversión aplicada y verificada** (pasos 1-8 abajo).
-HEAD `ca74ee0` (merge de `feat-gta-vi-apple`); cambios sin commitear en
-`tools/music.py`, `tools/assets.py`, `tools/scenes.py`, `src/main.s`, `src/foot.s`,
-`README.md`, `docs/PROMPT.md`, `web/` y este `PLAN.md`.
+Estado al 26-12-2026: **conversión aplicada, verificada y en PR**.
+Commit `ca0e0a0` en rama `ricardogranar/modific-ux-ui-music`,
+PR #2: https://github.com/ricardogranar/golpe-atlantico/pull/2 (base `main`).
+HEAD previo: `ca74ee0` (merge de `feat-gta-vi-apple`).
+Claude queda solo para investigar (p. ej. `docs/REVISION-CLAUDE.md`); aquí se ejecuta.
 Entorno verificado: `cc65`, `ld65`, `ca65`, `python3`, `/tmp/a2venv/bin/python`.
 
 ## Objetivo
