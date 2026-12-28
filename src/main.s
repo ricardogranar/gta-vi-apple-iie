@@ -3,30 +3,39 @@
 .macpack longbranch
 HOR=85
 NL=75
+; Pagina cero por turnos, como el codigo: ZPPIE y ZPCOCHE comparten sitio detras de lo comun (docs/MEMORIA.md). Lo que hay en
+; ellas se pierde al cambiar de turno: lo ponen a punto loadscene y cocheentra.
 .zeropage
 dp: .res 2
 dp2: .res 2
 sp0: .res 2
 mp: .res 2
 pg: .res 1      ; $20 / $40 pagina oculta
+pq: .res 2      ; putc: la otra pagina
+pb0: .res 2     ; botones al empezar el fotograma
+pgx: .res 1     ; $60 = las letras salen en las dos paginas (con pg=$20); 0 = solo en pg
 pi: .res 1      ; 0/1
+.segment "ZPCOCHE": zeropage
 idx: .res 1
 cl: .res 1
 ch: .res 1
 sl: .res 1
 sh: .res 1
+.zeropage
 cva: .res 2
 cvs: .res 2
-lc: .res 1
+lc: .res 1       ; lc, lb, rc, rb, tex: trabajo del motor de dibujo
 lb: .res 1
 rc: .res 1
 rb: .res 1
 tex: .res 1
 pos: .res 1
+.segment "ZPCOCHE": zeropage
 px: .res 1      ; desplazamiento lateral (con signo)
 spd: .res 1
 curve: .res 1
 ctgt: .res 1
+.zeropage
 seg: .res 1
 t0: .res 1
 t1: .res 1
@@ -38,96 +47,99 @@ top: .res 1
 bot: .res 1
 jx: .res 1
 jy: .res 1
+.segment "ZPCOCHE": zeropage
 obj: .res 1
+.zeropage
 rnd: .res 1
+.segment "ZPCOCHE": zeropage
 sw: .res 1
+.zeropage
 hcol: .res 1
 hrow: .res 1
-snd: .res 1
+.segment "ZPCOCHE": zeropage
 crash: .res 1
+.zeropage
 ca2: .res 1
 kgas: .res 1
+.segment "ZPCOCHE": zeropage
+aim: .res 1      ; punteria lateral (con signo, como ox)
+aimu: .res 1     ; la misma, sin signo, para el segundo jugador
+gunt: .res 1     ; recarga
+dhp: .res 1      ; impactos que aguanta la patrulla
+.zeropage
+mmsg: .res 1     ; aviso temporal al volante y fotogramas que le quedan
+mtmr: .res 1
+njoy: .res 1     ; 1 = no hay palanca
 .include "foot_zp.inc"
+.include "coche_zp.inc"
 .bss
-sht: .res 14*256   ; desplazamientos (normal y espejo)
-d7q: .res 256
-d7r: .res 256
-alo: .res 160
-ahi: .res 160
-hlo: .res 192
+hlo: .res 192   ; hlo y hhi empiezan pagina: indexarlas nunca cuesta un ciclo mas
+rbuf1: .res 64  ; estado del dibujo a pie (ver render.s)
 hhi: .res 192
+rbuf2: .res 64
+ .res 1            ; el motor escribe tambien en cen-1
 cen: .res NL
-slo: .res HOR
-shi: .res HOR
-NOBJ=7
+NOBJ=8
 oz: .res NOBJ   ; distancia
 ok: .res NOBJ   ; 0 nada, 1 edificio izq, 2 edificio dcha, 3 coche
 ox: .res NOBJ
 otyp: .res NOBJ
-dn: .res 2      ; sucios por pagina
-dtop: .res 16
-dca: .res 16
-dcb: .res 16
 .code
+ jmp frio           ; $6000: por aqui entran los cargadores
+ jmp muestra        ; $6003: la llama el cargador de disco (boot.s)
+otravez: bit $C083   ; Ctrl-Reset con el juego cargado por cinta: la ROM viene aqui, con la tarjeta de lenguaje quitada
+ bit $C083
+ jmp tibio
+frio: ldx #2          ; un Apple recien encendido trae cualquier cosa en la memoria: variables a cero (tambien turno y listas)
+: stz $00,x
+ inx
+ bne :-
+:
+.repeat 6,I
+ stz $1A00+I*$100,x
+.endrepeat
+ inx
+ bne :-
+ sta origen        ; de donde se ha cargado: lo dicen en A los cargadores
+ stz $03F4         ; de momento, Ctrl-Reset arranca de cero (la pagina 0 del BASIC ya no vale); despues lo decide la portada
 start: sei
  cld
+ stz pgx
  ldx #$FF
  txs
  sta $C000
  sta $C002
  sta $C004
+ sta $C008
  sta $C00C
  lda $C083        ; RAM de 16K: lectura y escritura
  lda $C083
- stz dp
- stz sp0
- lda #$40
- sta sp0+1
- lda #$E0
- sta dp+1
- ldy #0
-: lda (sp0),y
- sta (dp),y
- iny
- bne :-
- inc sp0+1
- inc dp+1
- bne :-
- jsr tables
- jsr ftables
+ ldx #T_TITULO    ; codigo de la portada (portada.s), en la pagina 1
+ jsr trozo
  jmp title
-driveinit: lda #1
- sta radmode
- lda #2           ; stinger polifonico Amanece tras pintar la carretera
- sta radcue
- stz rkey
+portada: lda $C055  ; Q en la pausa: en la pagina 2 siempre hay un fotograma entero, y ahi se queda mientras tanto
+ bra start
+.segment "COCHE"
+cocheentra: jsr mcalla       ; se llega por driveinit (turnos.s), que trae antes este turno a la memoria
+ stz csg
+ stz fct
+ stz vfa
+ lda seg
+ lsr
+ lsr
+ lsr
+ sta dis
+ sta dsig
  lda #$20
  jsr setup
  lda #$40
  jsr setup
  lda $C054
- ldx #NOBJ-1
-: lda iz,x
- sta oz,x
- lda ik,x
- sta ok,x
- lda it,x
- sta otyp,x
- lda #32
- sta ox,x
- dex
- bpl :-
  stz px
- stz pol
  lda #50
  sta nit
  lda #1
  sta fmode
- lda sig
- cmp #2
- bcc :+
- inc pol
-:
  stz spd
  stz curve
  stz ctgt
@@ -137,12 +149,43 @@ driveinit: lda #1
  stz kgas
  stz hits
  stz busted
+ stz gunt
+ stz pte
+ stz hpre_
+ stz vfin
+ stz anf
+ stz spf
+ stz pxf
+ stz nif
+ stz avf
+ lda #3
+ sta campos
+ stz mtmr
+ stz kturb
+ lda #128
+ sta aimu
+ jsr polini
+ jsr ctini
+ jsr bonini
+ jsr vivini
+ stz obj_t
+ stz obst
+ jsr hud22i
+ jsr espini
+ stz robable
+ stz rob
+ stz inmune
+ stz tdet
+ stz ctu
+ stz medad
+ stz tlad
  lda #$FF
  sta lastsp
  sta lastsp+1
  sta lastnit
  sta lastnit+1
  sta curm
+ stz lpp
  lda #127
  sta jx
  sta jy
@@ -150,22 +193,66 @@ driveinit: lda #1
  sta pi
  lda #$40
  sta pg
+ ldx #NOBJ-1
+: stz ok,x
+ cpx #NCA
+ beq @c
+ cpx #NCB
+ beq :+
+ jsr nacer
+ bra :+
+@c: jsr nacoche
+: lda iz,x
+ sta oz,x
+ dex
+ bpl :--
  jsr hudline
-main: jsr input
- jsr getact
+ jsr mcentra        ; mcoche.s
+ jsr muscoche       ; la musica del coche
+main: MRELOJ #12      ; lo que va de la carretera a la palanca (la cuenta de "palanca" es la de a pie)
+ jsr input
+ CAMPO
+ lda kev
+ cmp #$1B
+ bne :+
+ jsr pausa
+:
+ jsr mtecla
+ jsr dctl
+ CAMPO
+ jsr tiro
  jsr physics
+ jsr mmotor
+ MRELOJ #26
+ jsr mcampo
  jsr restore
+ CAMPO
  jsr road
+ CAMPO
+ jsr helman        ; mancha del foco
+ jsr cvivos         ; avion y haz del faro
+ CAMPO
  jsr objects
+ jsr mcampo
+ jsr viad
+ jsr heldib       ; (aqui se mira tambien el borrado: mira, en ritmo.s)
+ jsr espejo
+ CAMPO
+ MRELOJ #27
  jsr player
+ jsr mcampo
+ jsr cefec
  jsr speedo
  jsr turbohud
+ jsr remira
  jsr drivelogic
- jsr swap
- jsr radiocheck
+ jsr hud22
+ MRELOJ #36
+ jsr paso         ; espera al borrado vertical y cambia de pagina (ritmo.s)
  lda busted
- beq main
+ jeq main
  jmp caught
+.code
 swap: ldx pi
  lda $C054,x
  txa
@@ -175,10 +262,10 @@ swap: ldx pi
  eor #$60
  sta pg
  rts
-iz: .byte 250,200,140,90,180,110,235
-ik: .byte 1,2,1,2,3,4,4
-it: .byte 0,1,2,0,0,0,0
+.segment "COCHE"
+iz: .byte 250,200,140,90,120,110,235,255
 ; ---------------------------------------------------------------
+.segment "TITLE"
 tables: ldx #0
 : txa
  and #$C0
@@ -212,52 +299,8 @@ tables: ldx #0
  inx
  cpx #192
  bne :-
- lda #<sky
- sta sp0
- lda #>sky
- sta sp0+1
- ldx #0
-: lda sp0
- sta slo,x
- lda sp0+1
- sta shi,x
- clc
- lda sp0
- adc #40
- sta sp0
- bcc @b
- inc sp0+1
-@b: inx
- cpx #HOR
- bne :-
  rts
-setup: sta pg
- stz dp
- sta dp+1
- ldx #$20
- ldy #0
- tya
-: sta (dp),y
- iny
- bne :-
- inc dp+1
- dex
- bne :-
- ldx #0
-@s: jsr laddr
- lda slo,x
- sta sp0
- lda shi,x
- sta sp0+1
- ldy #39
-: lda (sp0),y
- sta (dp),y
- dey
- bpl :-
- inx
- cpx #HOR
- bne @s
- jmp hudsep
+.code
 print: sta mp
  sty mp+1
 @n: lda (mp)
@@ -286,17 +329,29 @@ putc: stz sp0+1  ; A=glifo, en hcol/hrow de la pagina pg
  asl
  asl
  tax
+ lda hlo,x
+ clc
+ adc hcol
+ sta dp
+ sta pq
+ lda hhi,x
+ ora pg
+ sta dp+1
  ldy #0
-: jsr laddr
+: eor pgx
+ sta pq+1
  lda (sp0),y
- phy
- ldy hcol
- sta (dp),y
- ply
- inx
+ sta (dp)
+ sta (pq)
+ lda dp+1
+ clc
+ adc #4
+ sta dp+1
  iny
  cpy #8
  bne :-
+ MRELOJ #29
+ stz vfu           ; (al volante) una letra tarda: lo mirado para el cambio de pagina ya no vale
  inc hcol
  rts
 laddr: lda hlo,x
@@ -306,1112 +361,348 @@ laddr: lda hlo,x
  sta dp+1
  rts
 ; ---------------------------------------------------------------
-input: lda pi          ; un eje por fotograma: el otro ya se ha agotado
+input: lda $C061
+ sta pb0
+ lda $C062
+ sta pb0+1
+ lda njoy
+ bne kbd
+ jsr palanca
+; Teclado del IIe: $C000 da la ULTIMA tecla y $C010 bit 7 si queda alguna pulsada.
+; Al soltar la segunda tecla no vuelve la primera: por eso la direccion (kdir) se conserva
+; mientras quede algo pulsado y las acciones van por pulsacion nueva (kev).
+kbd: stz kev
+ lda kgap
+ cmp #$FF
  beq :+
- lda #1
-: tax
- jsr pread
- sty jx,x
- lda $C000      ; tecla R: abrir VICE RADIO (detecta pulsacion rapida antes de limpiar $C010)
- bpl @nok
- and #$5F
- cmp #'R'
- bne @nok
- sta $C010
- lda #1
- sta rkey
+ inc kgap
+: ldx $C000
+ lda $C010
+ stx t0
+ ora t0
+ bmi @on
+ stz kc            ; nada pulsado
+ stz kdir
  rts
-@nok: lda $C010 ; teclado: bit 7 = tecla mantenida
- bpl @r
- lda $C000
+@on: txa
  and #$7F
- cmp #$08       ; izquierda
+ cmp #$60
+ bcc :+
+ and #$5F
+: cmp kc
+ bne @new
+ cpx #$80          ; misma tecla: solo cuenta si es otro toque rapido, no la autorrepeticion
+ bcc @r
+ ldy kgap
+ stz kgap
+ cpy #4
+ bcc @r
+ cpy #12
+ bcs @r
+ sta kev
+ bra @dir
+@new: sta kc
+ sta kev
+ stz kgap
+@dir: cmp #$08
  bne :+
- stz jx
+ lda #1
+ sta kdir
  rts
-: cmp #$15       ; derecha
- bne :+
- lda #255
+: cmp #$15
+ bne @r
+ lda #2
+ sta kdir
+@r: rts
+; Reparte palanca y teclado. Un jugador: valen los dos a la vez. Dos: palanca = 1, teclado = 2.
+ctl1: lda rjx
  sta jx
+ lda rjy
+ sta jy
+ lda pb0           ; pulsado al empezar y al acabar de leer la palanca (2,7 ms): un parasito no cuenta
+ and $C061
+ and $C061
+ and #$80
+ sta b0
+ lda pb0+1
+ and $C062
+ and $C062
+ and #$80
+ sta t0
+ lda np
+ bne ctle
+kover: ldx kdir        ; superponer el teclado
+ beq @nd
+ stz jx
+ dex
+ beq @nd
+ lda #$FF
+ sta jx
+@nd: lda kc
+ cmp #$0A
+ bne :+
+ lda #$FF
+ sta jy
+: cmp #'Z'
+ beq @z
+ cmp #$20
+ beq @s
+ cmp #$0D
+ bne @ev
+@s: lda #$80
+ sta t0
+ bra @ev
+@z: lda #$80
+ sta b0
+@ev: lda kev
+ beq ctle
+ cmp #$0B
+ bne :+
+ lda #5
+ sta jbuf
+ bra ctle
+: cmp #'Z'
+ bne :+
+ stz b0p
+ bra ctle
+: cmp #$20
+ beq :+
+ cmp #$0D
+ bne ctle
+: stz btnp
+ctle: lda t0          ; flanco del boton 1
+ tax
+ eor btnp
+ and t0
+ sta act
+ stx btnp
  rts
-: cmp #$0B       ; arriba: acelerar (se queda puesto)
+ctl2: lda #127        ; segundo jugador: solo teclado
+ sta jx
+ sta jy
+ stz b0
+ stz t0
+ bra kover
+.segment "COCHE"
+; --- mandos al volante: el jugador 1 conduce; el 2 (teclado) apunta y dispara ---
+dctl: jsr ctl1
+ lda np
+ bne @two
+ lda kc
+ cmp #$0B          ; flecha arriba: acelerador fijo
  bne :+
  lda #$80
  sta kgas
- rts
-: cmp #$0A       ; abajo: soltar y frenar
- bne @r
+: lda kev
+ cmp #'Z'          ; cada toque de Z da un golpe de turbo
+ bne :+
+ lda #18
+ sta kturb
+: lda kturb
+ beq :+
+ dec kturb
+ lda #$80
+ sta b0
+: lda px           ; un jugador: dispara recto
+ jsr apx
+ sta aim
+ bra @frn
+@two: lda aimu     ; 88..168, centro 128
+ ldx kdir
+ beq @st
+ dex
+ beq @iz
+ clc
+ adc #5
+ cmp #169
+ bcc @st
+ lda #168
+ bra @st
+@iz: sec
+ sbc #5
+ cmp #88
+ bcs @st
+ lda #88
+@st: sta aimu
+ eor #$80
+ sta aim
+@frn: lda jy
+ cmp #200
+ bcc @r
  stz kgas
- lda #255
- sta jy
 @r: rts
-pread: lda $C070
- ldy #0
- nop
- nop
-: lda $C064,x
+; disparo desde el coche. Un jugador: boton 1 en marcha. Dos: ESPACIO o Z del teclado
+tiro: lda act         ; el boton 1, con un coche al lado, es para saltar a el (robo.s)
+ bpl :+
+ lda robable
+ jne robar
+ jsr tirolado      ; y con la patrulla encima, para dispararle
+ bcs @r1
+: lda gunt
+ beq :+
+ dec gunt
+@r1: rts
+: lda np
+ bne @k
+ lda act
  bpl @r
- iny
- bne :-
- dey
+ lda spd
+ cmp #14
+ bcs @fire
 @r: rts
+@k: lda kev
+ cmp #$20
+ beq @fire
+ cmp #'Z'
+ bne @r
+@fire: lda #6
+ sta gunt
+ stz tlad
+ lda #5
+ jsr beep
+ ldx #NOBJ-1
+@l: lda ok,x
+ cmp #3
+ bne @n
+ lda otyp,x
+ cmp #BARRERA
+ bcc :+
+ ldy np            ; vallas y pancartas: solo el que va de pasajero
+ beq @n
+: lda oz,x         ; fuera de alcance
+ cmp #150
+ bcs @n
+ sec
+ lda ox,x
+ sbc aim
+ bpl :+
+ eor #$FF
+ inc
+: cmp #13
+ bcc @hit
+@n: dex
+ bpl @l
+ jmp polatr
+@hit: lda otyp,x
+ cmp #BARRERA
+ bcc @gen
+ bne @dia
+ lda #60            ; la valla, por los aires: control abierto
+ sta ov,x
+ lda #3
+ sta ctl
+ jmp rchapa
+@dia: lda #0        ; diana: como pasar por debajo
+ jmp objpuerta
+@gen: cpx #NCB
+ bne @civ
+ lda pst
+ cmp #PJUNTO
+ bcc @civ
+ cmp #PFUERA
+ beq @n
+@pol: jmp poltiro
+@toc: lda oz,x     ; tocada: pierde terreno
+ clc
+ adc #20
+ sta oz,x
+ lda #45
+ jmp beep
+@civ: jsr objdado
+ bcs @toc
+ lda sig      ; disparar a un civil sube la busqueda (hasta dos barras: es un descuido, no una mision)
+ cmp #2
+ bcs :+
+ inc sig
+: lda #MCIVIL
+ jsr avisa
+ stz ov,x         ; y lo deja clavado en la carretera
+ lda #1
+ sta avr,x
+ lda #70
+ jsr beep
+ lda #110
+ jsr beep
+ jmp hudline
+.code
+; suma 1 al digito Y del dinero (0 = miles) con acarreo; tope $9999
+suma: lda cash,y
+ inc
+ cmp #10
+ bcc @s
+ lda #0
+ sta cash,y
+ dey
+ bpl suma
+ ldy #3
+ lda #9
+: sta cash,y
+ dey
+ bpl :-
+ jmp hudline
+@s: sta cash,y
+ jmp hudline
+palanca: lda $C070      ; lee los dos ejes a la vez: hasta 78 vueltas de unos 34 ciclos, por 3,25 (0-253)
+ lda #17            ; (reloj de la musica: desde el final del fotograma a pie; al volante lo que falta lo pone "main")
+ jsr mreloj
+ ldx #0
+ ldy #0
+ lda #78
+ sta t0
+@l: bit $C064
+ bpl @x
+ inx
+ bit $C065
+ bpl @c
+ iny
+@c: lda mclk       ; la musica sigue sonando mientras
+ adc #2
+ sta mclk
+ bcs @k
+@m: dec t0
+ bne @l
+@f: txa
+ jsr @e
+ sta rjx
+ tya
+ jsr @e
+ sta rjy
+ rts
+@e: cmp #79
+ bcc :+
+ lda #78
+: sta t0
+ lsr
+ lsr
+ adc t0
+ adc t0
+ adc t0
+ rts
+@k: jsr mclic       ; mover el altavoz dura como dos vueltas: si no se cuentan, un disparo hace leer la palanca mas corta
+ bit $C064
+ bpl :+
+ inx
+ inx
+: bit $C065
+ bpl @m
+ iny
+ iny
+ bra @m
+@x: bit $C065
+ bpl @f           ; los dos agotados: ya esta
+ iny
+ bra @c
 random: lda rnd
  asl
  bcc :+
  eor #$1D
 : sta rnd
  rts
-physics: stz turb
- lda #48
- sta cap
- lda b0
- bpl @nt
- lda nit
- beq @gas
- inc turb
- lda #62
- sta cap
- lda pos
- lsr
- bcs @gas
- dec nit
- bra @gas
-@nt: lda nit
- cmp #50
- bcs :+
- lda pi
- beq :+
- inc nit
-: lda kgas
- bmi @gas
- lda jy
- cmp #60
- bcs @coast
-@gas: lda spd
- cmp cap
- beq @st
- bcs @over
- inc spd
- lda turb
- beq @st
- inc spd
- lda spd
- cmp cap
- bcc @st
- lda cap
- sta spd
- bra @st
-@over: dec spd
- bra @st
-@coast: lda spd
- beq @st
- dec spd
-@st: lda jy
- cmp #200
- bcc @nb
- lda spd
- sec
- sbc #3
- bcs :+
- lda #0
-: sta spd
-@nb: lda spd
- beq @mv
- lsr
- lsr
- lsr
- sta t0
- inc t0
- lda jx
- cmp #90
- bcs :+
- sec
- lda px
- sbc t0
- sta px
-: lda jx
- cmp #166
- bcc :+
- clc
- lda px
- adc t0
- sta px
-: lda spd        ; la curva empuja hacia fuera
- cmp #24
- bcc @lim
- lda curve
- cmp #$80
- ror
- sta t1
- sec
- lda px
- sbc t1
- sta px
-@lim: lda px
- bmi @neg
- cmp #46
- bcc @mv
- lda #46
- bra @edge
-@neg: cmp #$D2
- bcs @mv
- lda #$D2
-@edge: sta px     ; arcen: frena
- lda spd
- cmp #14
- bcc @mv
- dec spd
- dec spd
-@mv: lda spd
- lsr
- lsr
- sta t2         ; avance por fotograma
- clc
- adc pos
- sta pos
- bcc @cv
- inc seg        ; cada 256 unidades puede cambiar la curva
- lda seg
- and #3
- bne @cv
- jsr random
- and #7
- sec
- sbc #3
- sta ctgt
-@cv: lda curve
- cmp ctgt
- beq @r
- sec
- sbc ctgt
- bmi :+
- dec curve
- rts
-: inc curve
-@r: rts
 ; ---------------------------------------------------------------
-restore: ldx pi
- lda dn,x
- beq @r
- sta t0
- stz dn,x
- txa
- asl
- asl
- asl
- sta t1
-@o: ldy t1
- lda dtop,y
- tax
- lda dca,y
- sta ca
- lda dcb,y
- sta cb
- sec
- sbc ca
- inc
- asl
- sta ca2
-@l: cpx #HOR
- bcs @nx
- lda hlo,x
- sta dp
- lda hhi,x
- ora pg
- sta dp+1
- lda slo,x
- sta sp0
- lda shi,x
- sta sp0+1
- ldy cb
- phx
- ldx ca2
- jsr copy
- plx
- inx
- bra @l
-@nx: inc t1
- dec t0
- bne @o
-@r: rts
-; ---------------------------------------------------------------
-road: stz cl
- lda #128
- sec
- sbc px
- sta ch
- lda px         ; pendiente = px*3.5/256 por linea
- sta sl
- stz sh
- asl
- bcc :+
- dec sh
-: lda sh
- sta t1
- lda sl
- asl
- rol t1         ; *2
- clc
- adc sl
- sta t0
- lda t1
- adc sh
- sta t1         ; *3
- lda sh
- cmp #$80
- ror
- lda sl
- ror
- clc
- adc t0
- sta sl
- lda t1
- adc sh
- sta sh
- asl sl          ; S = 2*pendiente (dos lineas por paso)
- rol sh
- stz cva+1
- lda curve
- asl
- sta cva
- bcc :+
- dec cva+1
-: ldx #NL-1
-rl: stx idx
- clc
- lda cl
- adc sl
- sta cl
- lda ch
- adc sh
- sta ch
- clc
- lda sl
- adc cva
- sta sl
- lda sh
- adc cva+1
- sta sh
- lda ch
- sta cen,x
- sec
- sbc hw,x
- bcs :+
- lda #0
-: tay
- lda colT,y
- sta lc
- lda bitT,y
- sta lb
- lda ch
- clc
- adc hw,x
- bcc :+
- lda #255
-: tay
- lda colT,y
- sta rc
- lda bitT,y
- sta rb
- lda zt,x
- clc
- adc pos
- sta t3
- lda hlo+HOR,x
- sta dp
- lda hhi+HOR,x
- ora pg
- sta dp+1
- txa
- bne :+
- lda dp
- sta dp2
- lda dp+1
- sta dp2+1
- bra :++
-: lda ch
- sta cen-1,x
- lda hlo+HOR-1,x
- sta dp2
- lda hhi+HOR-1,x
- ora pg
- sta dp2+1
-: lda t3
- and #$20
- beq :+
- lda texA,x
- bra @t
-: lda texB,x
-@t: sta tex
- ldy #39
- lda rc
- cmp #40
- bcs @nr
- eor #$FF
- adc #40
- asl
- tax
- lda tex
- jsr fill2
- ldx rb
- lda tex
- and RM,x
- ora EW,x
- sta (dp),y
- sta (dp2),y
- dey
-@nr: tya
- sec
- sbc lc
- asl
- tax
- lda #0
- jsr fill2
- lda lc
- bmi @nl
- asl
- pha
- ldx lb
- lda tex
- and LM,x
- ora EW,x
- sta (dp),y
- sta (dp2),y
- dey
- plx
- lda tex
- jsr fill2
-@nl: lda t3
- and #$10
- beq @nd
- ldy ch
- ldx bitT,y
- lda colT,y
- tay
- lda idx
- cmp #26
- lda DM,x
- bcc :+
- lda DW,x
-: sta (dp),y
- sta (dp2),y
-@nd: dec snd
- bne :+
- lda #21
- sec
- sbc t2
- sta snd
- lda spd
- beq :+
- bit $C030
-: ldx idx
- dex
- dex
- jpl rl
- rts
-fill2: jmp (f2tab,x)
-f2blk: .repeat 40
- sta (dp),y
- sta (dp2),y
- dey
- .endrepeat
- rts
-f2tab: .repeat 41,I
- .word f2blk+(40-I)*5
- .endrepeat
-copy: jmp (cptab,x)
-cpblk: .repeat 40
- lda (sp0),y
- sta (dp),y
- dey
- .endrepeat
- rts
-cptab: .repeat 41,I
- .word cpblk+(40-I)*5
- .endrepeat
-fill: jmp (filltab,x)
-fblk: .repeat 40
- sta (dp),y
- dey
- .endrepeat
- rts
-filltab: .repeat 41,I
- .word fblk+(40-I)*3
- .endrepeat
-; ---------------------------------------------------------------
-objects: ldx #NOBJ-1   ; mover
-@m: lda ok,x
- cmp #3
- bne @bl
- lda pol
- bne @pol
- lda t2          ; el trafico tambien avanza
- sec
- sbc #5
- bcs @sub
-@away: eor #$FF
- inc
- clc
- adc oz,x
- jcc @sv
- lda #255
- jmp @sv
-@pol: lda ox,x     ; la policia busca tu carril...
- cmp px
- beq @p2
- sec
- sbc px
- bmi :+
- dec ox,x
- bra @p2
-: inc ox,x
-@p2: lda spd
- cmp #50
- bcs @p3         ; ...el turbo la adelanta
- lda oz,x
- cmp #18
- bcs @p4
- lda pos
- and #$C0        ; de vez en cuando frena delante de ti
- beq @p4
- lda oz,x
- cmp #11
- bcs @p5
- lda #<-2
- bra @away
-@p5: lda #0
- bra @sub
-@p3: lda #4
- bra @sub
-@p4: lda #2
- bra @sub
-@bl: lda t2
-@sub: sta t0
- lda oz,x
- sec
- sbc t0
- bcs @sv
- phx             ; reaparece al fondo
- lda ok,x
- cmp #3
- bne @rn
- lda pol
- beq :+
- lda sig          ; la has dejado atras: menos senal
- beq :+
- dec sig
- jsr hudline
-: stz pol
- lda sig
- cmp #2
- bcc @rn
- inc pol
-@rn: jsr random
- plx
- lda rnd
- lsr
- lsr
- and #3
- cmp #3
- bne :+
- lda #0
-: sta otyp,x
- lda ok,x
- cmp #3
- bne :+
- lda rnd
- lsr
- lda #32
- bcc @l2
- lda #<-32
-@l2: sta ox,x
-: lda rnd
- and #15
- eor #$FF
-@sv: sta oz,x
- dex
- jpl @m
- lda #255         ; pintar de lejos a cerca
- sta t3
- ldx #NOBJ-1
-: stz obdone,x
- dex
- bpl :-
- lda #NOBJ
- sta t3
-@far: ldx #NOBJ-1
- ldy #$FF
- stz t0
-@f: lda obdone,x
- bne @fn
- lda oz,x
- cmp t0
- bcc @fn
- sta t0
- txa
- tay
-@fn: dex
- bpl @f
- lda #1
- sta obdone,y
- sty obj
- jsr drawobj
- dec t3
- bne @far
- rts
-drawobj: ldx obj
- ldy oz,x
- lda ytab,y
- sta idx
- lda ok,x
- cmp #3
- jcc building
- jeq traffic
-; --- farola ---
-lamp: ldy idx
- cpy #12
- bcs :+
-@o: rts
-: lda hw,y
- clc
- adc #4
- sta t0
- lda obj
- lsr
- bcs @le          ; ranura 5 izquierda, 6 derecha
- lda cen,y
- adc t0
- bcs @o
- bra @x
-@le: lda cen,y
- sec
- sbc t0
- bcc @o
-@x: tax
- lda colT,x
- cmp #39
- bcs @o
- sta ca
- inc
- sta cb
- lda bitT,x
- tax
- lda DM,x
- cpy #34
- bcc :+
- lda DW,x
-: sta tex
- tya
- clc
- adc #HOR
- sta bot
- sec
- sbc lh,y
- sta top
- cmp #HOR
- bcs :+
- jsr dirty
-: ldx top
- jsr laddr
- lda obj
- lsr
- ldy ca
- lda #$7F
- sta (dp),y
- bcc :+
- iny
- sta (dp),y
- bra :++
-: lda tex
- sta (dp),y
-: inc top
-@row: ldx top
- cpx bot
- bcs @o
- lda hlo,x
- sta dp
- lda hhi,x
- ora pg
- sta dp+1
- ldy ca
- lda (dp),y
- ora tex
- sta (dp),y
- inc top
- bra @row
-dirty: ldx pi         ; anotar top/ca/cb para restaurar el cielo
- lda dn,x
- inc dn,x
- cpx #0
- beq :+
- ora #8
-: tax
- lda top
- sta dtop,x
- lda ca
- sta dca,x
- lda cb
- sta dcb,x
- rts
-building: ldy idx
- stz bsd
- lsr
- bcc @ri
- inc bsd          ; izquierda: la pared lateral mira a la derecha
- lda cen,y
- sec
- sbc bo,y
- bcs :+
-@o1: rts
-: tax
- lda colT,x
- bmi @o1
- sta cb
- sec
- sbc bw,y
- bcs :+
- lda #0
-: sta ca
- bra @dr
-@ri: lda cen,y
- clc
- adc bo,y
- bcs @o1
- tax
- lda colT,x
- cmp #40
- bcs @o1
- sta ca
- clc
- adc bw,y
- cmp #40
- bcc :+
- lda #39
-: sta cb
-@dr: tya
- clc
- adc #HOR
- sta bot
- ldx obj
- lda otyp,x
- sta typ
- lsr              ; el tipo 1 es mas bajo
- lda bh,y
- bcc :+
- lsr
- adc idx
- ror
- clc
- adc #3
-: sta t0
- lda bot
- sec
- sbc t0
- bcs :+
- lda #0
-: sta top
- lda sdn,y
- sta sn
- lda sds,y
- sta stpv
- sta scnt
- lda sdb,y
- sta sbt
- stz ss
- stz thr
- lda top
- cmp #HOR
- bcs @nod
- lda ca           ; incluye la pared lateral
- pha
- lda cb
- pha
- lda bsd
- beq :+
- lda cb
- clc
- adc sn
- sta cb
- bra :++
-: lda ca
- sec
- sbc sn
- sta ca
-: jsr dirty
- pla
- sta cb
- pla
- sta ca
-@nod: lda cb
- sec
- sbc ca
- jeq @o1
- asl
- sta t0
- ldx top
- jsr laddr
- ldx t0
- inx
- inx
- ldy cb
- lda #$7F
- jsr fill
- lda typ          ; patron = tipo*3 + tamano
- asl
- adc typ
- tax
- lda idx
- cmp #18
- bcc :+
- inx
- cmp #40
- bcc :+
- inx
-: lda wper,x
- sta t1
- lda won,x
- sta lb
- lda wpa,x
- sta lc
- lda wbk,x
- sta rc
- stz t2s
- inc top
- dec t0
- dec t0
-@row: ldx top
- cpx bot
- bcc :+
- rts
-: lda hlo,x
- sta dp
- lda hhi,x
- ora pg
- sta dp+1
- inx
- cpx bot
- bcc :+
- dex
-: lda hlo,x        ; segunda fila de la pareja
- sta dp2
- lda hhi,x
- ora pg
- sta dp2+1
- lda top
- and #2
- cmp #2
- lda #$2A
- bcc :+
- lda #$55
-: sta dth
- lda scnt         ; perspectiva de la pared lateral
- sec
- sbc #2
- sta scnt
- beq :+
- bpl @s1
-: clc
- adc stpv
- sta scnt
- lda ss
- cmp sn
- bcs @s1
- inc ss
- lda thr
- clc
- adc sbt
- sta thr
-@s1: lda bot
- sec
- sbc top
- cmp thr
- bcs @s2
- lda ss
- beq @s2
- dec ss
- lda thr
- sec
- sbc sbt
- sta thr
-@s2: ldy cb
- lda bsd
- beq @fr
- lda ss
- beq @fr
- asl
- tax
- tya
- clc
- adc ss
- tay
- lda dth
- jsr fill2
-@fr: ldx t0
- lda t2s
- cmp lb
- lda lc
- bcc :+
- lda rc
-: pha
- lsr
- ora #$40
- sta (dp),y
- sta (dp2),y
- dey
- pla
- jsr fill2
- ora #1
- sta (dp),y
- sta (dp2),y
- lda bsd
- bne @nx
- lda ss
- beq @nx
- dey
- asl
- tax
- lda dth
- jsr fill2
-@nx: lda t2s
- clc
- adc #2
- sta t2s
- cmp t1
- bcc :+
- stz t2s
-: inc top
- inc top
- jmp @row
-wper: .byte 4,8,14, 6,10,16, 6,10,16
-won: .byte 2,4,8, 2,4,8, 2,4,6
-wpa: .byte $22,$1C,$3E, $5D,$63,$41, $7F,$7F,$7F
-wbk: .byte $00,$00,$00, $7F,$7F,$7F, $00,$00,$00
 .bss
-obdone: .res NOBJ
 lastsp: .res 2
 lastnit: .res 2
-t2s: .res 1
-.code
-; sprites enmascarados: sp0 datos, mp mascara, sw ancho, t0 alto, top, ca columna
-traffic: ldy idx
- lda ox,x
- sta t0
- lda tcsel,y
- tax
- lda spl,x
- sta sp0
- lda sph,x
- sta sp0+1
- lda sml,x
- sta mp
- lda smh,x
- sta mp+1
- lda scw,x
- sta sw
- lda sch,x
- sta t1
- lda hw,y         ; posicion lateral = ox/8 * hw/8
- lsr
- lsr
- lsr
- sta tex
- lda t0
- bpl :+
- eor #$FF
- inc
-: lsr
- lsr
- lsr
- tax
- lda #0
-: dex
- bmi :+
- clc
- adc tex
- bra :-
-: bit t0
- bpl :+
- eor #$FF
- inc
-: clc
- adc cen,y
- tax
- lda colT,x
- sta ca
- lda sw
- lsr
- eor #$FF
- sec
- adc ca
- jmi @r
- sta ca
- clc
- adc sw
- cmp #41
- jcs @r
- tya
- clc
- adc #HOR
- sec
- sbc t1
- sta top
- lda t1
- sta t0
- lda idx          ; choque con el jugador
- cmp #60
- bcc @bl
- ldx obj
- lda ox,x
- sec
- sbc px
- bpl :+
- eor #$FF
- inc
-: cmp #22
- bcs @bl
- lda #6
- sta crash
- inc hits
- lsr spd
- lda #60
- sta oz,x
- rts
-@bl: jsr blit
- lda pol          ; luces de la policia
- beq @r
- lda idx
- cmp #20
- bcc @r
- ldy obj
- lda idx
- lsr
- lsr
- lsr
- lsr
- inc
- sta t0           ; alto de las luces
- lda t1
- sta tex
- lda idx
- clc
- adc #HOR
- sec
- sbc t1
- sta top
- lda sw
- lsr
- clc
- adc ca
- tay
- beq @r
- dey
-: ldx top
- jsr laddr
- lda pos
- and #8
- beq :+
- lda #$7F
- sta (dp),y
- iny
- lda #0
- bra :++
-: lda #0
- sta (dp),y
- iny
- lda #$7F
-: sta (dp),y
- dey
- inc top
- dec t0
- bne :---
-@r: rts
-player: lda #158-pc_h
- sta top
- lda crash
- beq :+
- dec crash
- and #1
- clc
- adc top
- sta top
- bit $C030
-: lda spd         ; vibracion con la velocidad
- beq @go
- lda pos
- lsr
- lsr
- lsr
- and #1
- clc
- adc top
- sta top
-@go: jsr pcdraw
- lda turb         ; llamas del turbo (doble escape, sin borrar asfalto)
- beq @nf
- ldx #156
-: jsr laddr
- lda #$1C
- bit pos
- beq :+
- lda #$3E
-: sta t0
- ldy #18
- lda (dp),y
- ora t0
- sta (dp),y
- ldy #21
- lda (dp),y
- ora t0
- sta (dp),y
- inx
- cpx #160
- bne :--
-@nf: rts
-pcline: ldx top       ; siguiente linea del sprite compilado
- inc top
- lda hlo,x
- clc
- adc #15
- sta dp
- lda hhi,x
- ora pg
- sta dp+1
- ldy #0
- rts
-blit: ldx top
- cpx #160
- bcs @r
- lda hlo,x
- clc
- adc ca
- sta dp
- lda hhi,x
- ora pg
- sta dp+1
- ldy sw
- dey
-: lda (dp),y
- and (mp),y
- ora (sp0),y
- sta (dp),y
- dey
- bpl :-
- clc
- lda sp0
- adc sw
- sta sp0
- bcc :+
- inc sp0+1
- clc
-: lda mp
- adc sw
- sta mp
- bcc :+
- inc mp+1
-: inc top
- dec t0
- bne blit
-@r: rts
+.segment "COCHE"
 turbohud: lda nit
  lsr
  lsr
@@ -1473,12 +764,26 @@ dig: pha
  jsr putc
  pla
  rts
+.code
+.include "turnos.s"
+.code
 .include "foot.s"
+.include "motor.s"
+.include "textos.s"
+.include "ritmo.s"
+.include "fisica.s"
+.include "horizonte.s"
+.include "distritos.s"
+.include "cochej.s"
+.include "trafico.s"
+.include "viaducto.s"
+.include "policia.s"
+.include "espejo.s"
+.include "parada.s"
+.include "robo.s"
+.include "control.s"
+.include "vivos.s"
+.include "objetivos.s"
+.include "hud22.s"
+.code
 .include "assets.inc"
-spl: .lobytes SPL
-sph: .hibytes SPL
-sml: .lobytes SPM
-smh: .hibytes SPM
-scw: .byte tc0_w,tc1_w,tc2_w,tc3_w,tc4_w
-sch: .byte tc0_h,tc1_h,tc2_h,tc3_h,tc4_h
-

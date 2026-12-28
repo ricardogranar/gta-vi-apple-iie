@@ -1,0 +1,2 @@
+# Avisos mirados y aceptados: expresion que casa con "CLASE firma detalle"  ;  por que no es un fallo
+^TABLA .*lda sm[lh],x  ;  solo hay mascara para los dos coches pequenos; los otros tres van compilados y no usan ese puntero (motor.s, trbl)

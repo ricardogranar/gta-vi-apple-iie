@@ -12,6 +12,9 @@ def text(d,s,x,y,c=W,k=1):
             for i,b in enumerate(row):
                 if b: d.rectangle([x+i*k,y+r*k,x+i*k+k-1,y+r*k+k-1],fill=c)
         x+=6*k
+def centro(d,s,y,p=6):  # texto centrado, p puntos por letra
+    x=(280-len(s)*p+1)//2
+    for i,ch in enumerate(s): text(d,ch,x+i*p,y)
 def dith(im,box,c,f):
     p=im.load()
     for y in range(box[1],box[3]+1):
@@ -119,10 +122,9 @@ def s_puerto():
     street(im,d)
     cont(d,84,120,56,28,B); cont(d,140,120,63,28,O); cont(d,140,92,63,28,G); cont(d,203,120,63,28,V); cont(d,203,92,63,28,B); cont(d,203,64,63,28,O)
     d.rectangle([150,99,192,111],fill=K,outline=W); text(d,'MALIBU',154,102,W)  # Malibu Club
-    # Escenario del club (plataforma y=120 ya existente): tarima, tubo, bailarina y neón
+    # Pista de la discoteca (plataforma y=120 ya existente): tarima y rotulo al lado (la bailarina es el sprite 21, dibujado por fdraw)
     d.rectangle([42,116,70,119],fill=K,outline=W); d.rectangle([42,115,70,116],fill=W)
-    d.line([56,92,56,115],fill=W,width=2); d.line([56,92,52,88],fill=W,width=2)  # tubo (la bailarina es sprite 21, dibujado por fdraw)
-    text(d,'STRIP',44,106,W)
+    d.rectangle([2,101,39,113],fill=K,outline=W); text(d,'DISCO',3,104,W)
     return im
 def s_almacen():
     im,d=new(); r=random.Random(9)
@@ -178,11 +180,16 @@ def _load_1bit(name):
     im=Image.new('P',(280,192),K); im.putdata(a.ravel().tolist())
     return im
 def s_splash():
-    # Pantalla de creditos G.RICH (280x192 1-bit) previa a la portada
-    return _load_1bit('grich_splash.png')
+    # Creditos: logo de ricardostudio.com a tamano real (229x17). Las dos barras, naranjas en el original, van a rayas.
+    # Las filas 160-163 quedan libres para la barra de carga (src/barra.inc).
+    im=Image.new('P',(280,192),K); d=ImageDraw.Draw(im); g=np.asarray(Image.open(Path(__file__).with_name('ricardostudio.png')).convert('L'))
+    for y,x in zip(*np.nonzero(g)): im.putpixel(((280-g.shape[1])//2+int(x),62+int(y)),W)
+    centro(d,'RICARDOSTUDIO.COM',92,7); centro(d,'PRESENTA',112); centro(d,'UN JUEGO DE RICARDO GRAÑA "G.RICH"',132)
+    return im
 def s_title():
     # Portada 1-bit 280x192 de GTA VI / Vice City (Apple IIe Hi-Res) guardada en tools/title_art.png
-    return _load_1bit('title_art.png')
+    im=_load_1bit('title_art.png'); d=ImageDraw.Draw(im); d.rectangle([0,0,279,9],fill=K); centro(d,'BY RICARDOSTUDIO.COM',1,7)
+    return im
 SC=[('calle',s_calle),('puerto',s_puerto),('almacen',s_almacen),('mirador',s_mirador)]
 def pat(p,x,y):
     if p<2: return p
@@ -204,9 +211,9 @@ def view(b,color=False):
             elif px[x] and px[x+2]: o[y,x]=PAL[hb*2+(1 if x&1 else 0)]
     return Image.fromarray(o)
 if __name__=='__main__':
-    from world import lz4
+    from pack import comprime
     o=Image.new('RGB',(280*4+8,160*4+8))
     for i,(n,f) in enumerate(SC):
-        b=enc(f()); print(n,'lz4',len(lz4(b))); v=view(b); o.paste(v.resize((560,320),0),((i%2)*568,(i//2)*328))
+        b=enc(f()); print(n,'comprimida',len(comprime(b))); v=view(b); o.paste(v.resize((560,320),0),((i%2)*568,(i//2)*328))
     o.save('build/scenes.png')
-    b=enc(s_title()); print('portada lz4',len(lz4(b))); view(b).resize((1120,768),0).save('build/title.png')
+    b=enc(s_title()); print('portada comprimida',len(comprime(b))); view(b).resize((1120,768),0).save('build/title.png')

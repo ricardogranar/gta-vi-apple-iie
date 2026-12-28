@@ -17,11 +17,8 @@ traer() { git init -q "$W/$1"; git -C "$W/$1" fetch -q --depth 1 "$2" "$3"; git 
 mkdir -p build/tools build/t
 traer c2t https://github.com/datajerk/c2t.git $C2T
 for n in c2t c2t-96h; do clang -w -Wno-strict-aliasing -I"$W/c2t" -O3 -o build/tools/$n "$W/c2t/$n.c" -lm; done
-clang -O2 -w -o build/emu tools/emu.c
-# release.sh toma la captura de la web de build/t/title.ppm
-[ -f build/t/title.ppm ] || /tmp/a2venv/bin/python -c "
-from PIL import Image
-Image.open('web/captura.png').convert('RGB').save('build/t/title.ppm')"
+mkdir -p build/hw; clang -O2 -w -o build/emu tools/emu.c; clang -O2 -w -o build/hw/emuhw tools/hw/emuhw.c -lm
+clang -O2 -w -o build/tools/apreta tools/apreta.c
 tools/build.sh
 [ "$1" = basico ] && exit 0
 
@@ -32,4 +29,5 @@ traer a2ts https://github.com/ct6502/apple2ts.git $A2TS
 mkdir -p emulador
 rsync -a --delete --exclude disks --exclude collections --exclude '*.map' --exclude CNAME --exclude juego "$W/a2ts/dist/" emulador/
 cp "$W/a2ts/LICENSE" emulador/LICENSE-Apple2TS.txt
+python3 tools/hw/getroms.py   # ROM para las pruebas fieles; quedan en build/hw, fuera de git
 echo "Listo. Abre JUGAR.command para jugar."
