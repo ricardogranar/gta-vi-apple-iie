@@ -1,29 +1,129 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>GTA VI — Vice City para Apple IIe</title>
 <style>
-:root{--bg:#10151b;--fg:#e9ecef;--mu:#9aa7b3;--ln:#2c3742;--ac:#f2b544}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:40px 20px 64px}h1{font-size:2.3rem;line-height:1.1;margin:0 0 8px}h2{font-size:1.25rem;margin:0 0 6px}
-p{margin:0 0 14px}.mu{color:var(--mu)}img{width:100%;image-rendering:pixelated;border:1px solid var(--ln);margin:20px 0 32px;display:block}
-section{border-top:1px solid var(--ln);padding:24px 0}ol{padding-left:22px;margin:0 0 16px}li{margin:4px 0}
-code{background:#1d262f;padding:2px 7px;border-radius:4px;font-size:1.05em}audio{width:100%;margin:4px 0 10px}a{color:var(--ac)}
+:root{--bg:#0d1210;--pan:#141b18;--fg:#e6eee9;--mu:#93a39b;--ln:#26322d;--ac:#7dffa8;--warn:#ffcf6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:860px;margin:auto;padding:36px 20px 72px}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.08;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:0 0 14px}
+h3{font-size:1.02rem;margin:22px 0 6px}
+p{margin:0 0 14px}.mu{color:var(--mu)}
+a{color:var(--ac)}
+img{width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--ln);border-radius:6px;display:block}
+.fotos{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:22px 0 8px}
+.fotos div{display:grid;gap:10px;align-content:space-between}
+section{border-top:1px solid var(--ln);padding:30px 0}
+ol,ul{padding-left:22px;margin:0 0 14px}li{margin:6px 0}
+code,kbd{font:600 .95em ui-monospace,Menlo,monospace;background:#1c2622;padding:2px 7px;border-radius:4px;color:var(--ac)}
+.cinta{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:18px;margin:14px 0}
+.cinta h3{margin:0 0 4px}
+.fila{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{font:600 1.05rem system-ui,sans-serif;background:var(--ac);color:#062513;border:0;border-radius:8px;padding:13px 22px;min-width:150px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+button.on{background:var(--warn);color:#2a1c00}
+.barra{flex:1;min-width:180px;height:10px;background:#1f2a25;border-radius:5px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--ac)}
+.t{font:600 .95rem ui-monospace,Menlo,monospace;color:var(--mu);min-width:96px;text-align:right}
+.que{margin:12px 0 0;min-height:1.6em}
+table{border-collapse:collapse;width:100%;font-size:.97rem}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:600}
+.scroll{overflow-x:auto}
+.est{display:inline-block;font:italic 700 1.5rem Georgia,"Times New Roman",serif;letter-spacing:.02em;color:#fff;text-decoration:none;margin-bottom:10px}.est i{color:#ff5a00;margin:0 .12em}
+.av{border-left:3px solid var(--warn);padding:2px 0 2px 14px;margin:14px 0}
+@media(max-width:560px){.fotos{grid-template-columns:1fr}.fotos div{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
-<h1>GTA VI — Vice City</h1>
-<p class="mu">Hecho por <b>Ricardo Graña («G.RICH»)</b>. Lucía Caminos y Jason Duval en Leonida: robos, persecuciones policiales y una cinta que llevar al faro. Adaptación para Apple IIe Enhanced de 128 KB, con pantalla de créditos G.RICH y el estribillo de «Flower in a Hurricane» (8 compases a 126 BPM) en la portada. Versión en desarrollo: incluye la primera misión y modo libre.</p>
-<img src="captura.png" width="560" height="384" alt="Portada de GTA VI / Vice City en pantalla monocroma de Apple IIe">
-<section><h2>Preparar el Apple IIe</h2><ol>
-<li>Conecta la salida de auriculares a <b>Cassette In</b> y sube el volumen casi al máximo.</li>
-<li>Enciende y pulsa <code>CTRL</code>+<code>RESET</code> hasta ver el símbolo <code>]</code>.</li>
-<li>Escribe <code>LOAD</code>, pulsa RETURN y reproduce uno de los audios.</li></ol></section>
-<section><h2>Jugar sin disquete</h2>
-<p>Carga el juego en memoria y lo arranca.</p>
-<audio controls preload="none" src="golpe-jugar-rapido.wav"></audio>
-<p class="mu">¿Da error? Usa la versión lenta, con el formato original de Apple:</p>
-<audio controls preload="none" src="golpe-jugar-seguro.wav"></audio></section>
-<section><h2>Grabar el disquete</h2>
-<p><b>Borra todo el contenido</b> del disquete que haya en la unidad 1 (slot 6). Mételo antes de escribir <code>LOAD</code> y no pares el audio hasta el final. Luego reinicia con el disquete dentro.</p>
-<audio controls preload="none" src="golpe-grabar-disco.wav"></audio></section>
-<section><h2>Descargar</h2>
-<p><a href="golpe.po" download>golpe.po</a> para A2Pico. <a href="golpe.dsk" download>golpe.dsk</a> para emuladores y programas de copia.</p>
-<p class="mu">En la portada: flechas ← / → eligen a Lucía o Jason, y cualquier botón o tecla empieza. A pie: palanca/flechas para correr, arriba para saltar, abajo para descolgarte, botón 0 (Z) lanza una bengala que aturde al guardia y botón 1 (Espacio) roba coches o usa cosas. Al volante: adelante acelera, atrás frena, botón 0 (Z) es el turbo y, casi parado, el botón 1 (Espacio) te baja del coche.</p></section>
-</main></body></html>
+<a class="est" href="https://ricardostudio.com">RICARDO<i>//</i>STUDIO</a>
+<h1>GTA VI — Vice City<br>para Apple IIe</h1>
+<p class="mu">Un juego de <b>Ricardo Graña («G.RICH»)</b> · <a href="https://ricardostudio.com">ricardostudio.com</a>. Quince misiones en 33 pantallas de seis barrios, para uno o dos jugadores. Necesita un Apple IIe Enhanced con 128 KB. Se carga por la entrada de cassette, sin disquete, y después se puede grabar en uno desde el propio juego.</p>
+<div class="fotos"><img src="captura.png" width="560" height="384" alt="Portada del juego en la pantalla monocroma del Apple IIe"><div><img src="captura-calle.png" width="560" height="384" alt="Los dos protagonistas en la calle, junto a un coche"><img src="captura-coche.png" width="560" height="384" alt="Conduciendo de noche por la ciudad"></div></div>
+
+<section id="preparar"><h2>1. Prepara el cable y el sonido</h2>
+<ol>
+<li>Conecta con un cable de minijack la salida de auriculares del ordenador a la toma de <b>entrada de cassette</b> del Apple IIe. Tiene que ser por cable: por Bluetooth no carga.</li>
+<li>Sube el volumen del ordenador al <b>máximo</b> y activa el modo <b>No molestar</b>. Un aviso sonoro a media carga la estropea.</li>
+<li>Quita ecualizadores, «sonido espacial» y mejoras de audio, y cierra otras pestañas con sonido.</li>
+</ol></section>
+
+<section id="cargar"><h2>2. Carga el juego</h2>
+<ol>
+<li>Enciende el Apple IIe. Si se pone a arrancar un disco o la tarjeta, pulsa <kbd>CTRL</kbd>+<kbd>RESET</kbd> hasta ver el símbolo <code>]</code>.</li>
+<li>Con <kbd>CAPS LOCK</kbd> pulsado, escribe <code>LOAD</code> y pulsa <kbd>RETURN</kbd>. El cursor desaparece: está escuchando.</li>
+<li>Pulsa el botón de abajo y no toques nada hasta que salga la portada.</li>
+</ol>
+<div class="cinta" data-src="gta-jugar-rapido.wav" data-juego><h3>Carga rápida</h3><p class="mu">Un minuto y medio. Empieza por esta.</p></div>
+<div class="cinta" data-src="gta-jugar-seguro.wav" data-juego><h3>Carga segura</h3><p class="mu">Casi siete minutos, con la señal original de Apple. Úsala solo si la rápida pide repetir una y otra vez.</p></div>
+
+<h3>Si algo no va bien</h3>
+<div class="scroll"><table><thead><tr><th>Qué ves</th><th>Qué hacer</th></tr></thead><tbody>
+<tr><td>El Apple pide que repitas el audio</td><td>Falta algún trozo. No apagues nada: pulsa otra vez el botón desde el principio. Conserva lo que ya leyó bien y completa el resto.</td></tr>
+<tr><td>Sale <code>ERR</code></td><td>El principio no se entendió. Sube el volumen, escribe <code>LOAD</code> otra vez y repite.</td></tr>
+<tr><td>No pasa nada, ni un pitido</td><td>No llega señal. Comprueba que el cable está en la <b>entrada</b> y no en la salida, y que el sonido sale por los auriculares. Con <kbd>CTRL</kbd>+<kbd>RESET</kbd> vuelves a <code>]</code>.</td></tr>
+<tr><td>Pulsaste <kbd>CTRL</kbd>+<kbd>RESET</kbd> a media carga y <code>LOAD</code> ya no hace nada</td><td>Reinicia con <kbd>MANZANA ABIERTA</kbd>+<kbd>CTRL</kbd>+<kbd>RESET</kbd>, pulsa <kbd>CTRL</kbd>+<kbd>RESET</kbd> para volver a <code>]</code> y escribe <code>LOAD</code> otra vez.</td></tr>
+<tr><td>Ya jugando, se queda raro o quieres empezar de cero</td><td>Pulsa <kbd>CTRL</kbd>+<kbd>RESET</kbd>. Si lo cargaste por audio, vuelve a la portada sin tener que cargar otra vez.</td></tr>
+<tr><td>Falla siempre</td><td>Prueba con la carga segura, o baja el volumen a tres cuartos: algunos equipos distorsionan al máximo.</td></tr>
+</tbody></table></div></section>
+
+<section id="grabar"><h2>3. Grábalo en un disquete</h2>
+<p class="av"><b>Mejor antes de jugar.</b> Después también se puede, pero el disquete sale con otro dibujo en la portada.</p>
+<p>Con el juego ya en la portada:</p>
+<ol>
+<li>Mete un disquete de 5,25" en la <b>unidad 1</b>. Se borrará entero.</li>
+<li>Pulsa <kbd>G</kbd> para abrir la opción y <kbd>G</kbd> otra vez para confirmar.</li>
+<li>Tarda unos 40 segundos. Formatea, graba y comprueba cada pista.</li>
+</ol>
+<p>Cuando diga <b>¡LISTO!</b>, el disquete arranca solo al encender el Apple con él puesto. Puedes repetir con <kbd>G</kbd> para hacer más copias.</p>
+<details><summary>Otra forma: grabar el disquete directamente por audio</summary>
+<p style="margin-top:12px">Mete el disquete en la unidad 1 y escribe <code>LOAD</code> como antes. Este audio no carga el juego: formatea el disquete y lo graba. No lo pares hasta que el Apple diga que ha terminado.</p>
+<div class="cinta" data-src="gta-grabar-disquete.wav"><h3>Grabar disquete por audio</h3><p class="mu"><b>Borra</b> el disquete de la unidad 1.</p></div></details>
+</section>
+
+<section id="mandos"><h2>Controles</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Joystick</th><th>Teclado</th></tr></thead><tbody>
+<tr><td><b>Portada</b></td><td>Un botón: empezar o seguir la partida</td><td><kbd>1</kbd> <kbd>2</kbd> jugadores · <kbd>←</kbd> <kbd>→</kbd> Lucía o Jason · <kbd>ESPACIO</kbd> empezar o seguir · <kbd>N</kbd> partida nueva · <kbd>R</kbd> música · <kbd>G</kbd> grabar disquete</td></tr>
+<tr><td><b>A pie</b></td><td>Palanca: correr, saltar (arriba) y descolgarse (abajo)<br>Botón 0: disparar, o pegar sin balas<br>Botón 1: entrar, robar un coche, hablar, usar</td><td><kbd>←</kbd> <kbd>→</kbd> correr · <kbd>↑</kbd> saltar · <kbd>↓</kbd> descolgarse<br><kbd>Z</kbd> disparar o pegar<br><kbd>ESPACIO</kbd> entrar, robar, hablar, usar</td></tr>
+<tr><td><b>En coche</b></td><td>Palanca: girar, acelerar y frenar<br>Botón 0: turbo<br>Botón 1: en marcha, disparar a la patrulla o saltar al coche de al lado; casi parado, bajar</td><td><kbd>←</kbd> <kbd>→</kbd> girar · <kbd>↑</kbd> acelerar (se queda puesto) · <kbd>↓</kbd> frenar<br><kbd>Z</kbd> turbo<br><kbd>ESPACIO</kbd> disparar, saltar de coche o bajar</td></tr>
+<tr><td><b>Siempre</b></td><td></td><td><kbd>M</kbd> quita o pone la música · <kbd>R</kbd> cambia de canción · <kbd>ESC</kbd> pausa (<kbd>Q</kbd>: a la portada, sin perder la partida)</td></tr>
+</tbody></table></div>
+<h3>Cómo se juega</h3>
+<ul>
+<li>La línea de debajo del dibujo dice siempre qué hay que hacer y hacia dónde ir.</li>
+<li>Se cambia de pantalla andando por los bordes. En las puertas, el botón 1 entra.</li>
+<li>Pistola, metralleta y escopeta disparan de forma distinta. Las dos últimas se compran en la <b>armería</b>, en La Habana, se ganan en las misiones o las sueltan los enemigos que las llevan. Las cajas de la calle dan balas y botiquines.</li>
+<li>El <b>Malibu Club</b> está en la playa: es la primera parada de la historia.</li>
+<li>Si la policía te sigue en la carretera, la verás venir en el retrovisor. Si paras con ella detrás, te detienen; si la despistas antes, no viene nadie.</li>
+<li>Caer cuesta $300 de hospital y que te detengan, $500 de multa. Se repite desde el último punto, y con cada intento es un poco más fácil.</li>
+<li>Al subir o bajar del coche la imagen se queda quieta unos 2 segundos. Es normal: está cambiando de escenario.</li>
+</ul>
+<h3>Dos jugadores</h3>
+<p>El jugador 1 usa el joystick y el 2, el teclado. A pie van los dos a la vez. En el coche, el 1 conduce y el 2 apunta con <kbd>←</kbd> <kbd>→</kbd> y dispara con <kbd>ESPACIO</kbd>.</p></section>
+
+<section id="descargar"><h2>Descargas</h2>
+<p><a href="gta.po" download>gta.po</a> para la tarjeta A2Pico. <a href="gta.dsk" download>gta.dsk</a> para emuladores y programas de copia.</p>
+<p class="mu">Proyecto personal de aficionado, sin relación con Rockstar Games ni Take-Two Interactive y sin ánimo de lucro.</p></section>
+</main>
+<script>
+// Un reproductor sencillo: volumen siempre al maximo, un solo audio a la vez y aviso de lo que toca ver en el Apple
+const min=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let activo=null;
+document.querySelectorAll('.cinta').forEach(c=>{
+  const a=new Audio();a.preload='metadata';a.src=c.dataset.src;
+  const f=document.createElement('div');f.className='fila';
+  f.innerHTML='<button type="button">Reproducir</button><div class="barra"><i></i></div><span class="t"></span>';
+  const q=document.createElement('p');q.className='que mu';q.setAttribute('role','status');c.append(f,q);
+  const b=f.querySelector('button'),i=f.querySelector('i'),t=f.querySelector('.t');
+  const pinta=()=>{const d=a.duration||0,p=a.currentTime;i.style.width=(d?100*p/d:0)+'%';t.textContent=min(p)+' / '+min(d);
+    if(!a.paused)q.textContent=p<11?'Leyendo el arranque: oirás uno o dos pitidos del Apple.':c.hasAttribute('data-juego')?'Cargando: mira la barra de progreso en el Apple.':'Cargando y grabando: no abras la unidad.'};
+  const para=(texto)=>{a.pause();a.currentTime=0;b.textContent='Reproducir';b.classList.remove('on');pinta();q.textContent=texto||'';if(activo===para)activo=null};
+  a.addEventListener('loadedmetadata',pinta);a.addEventListener('timeupdate',pinta);
+  a.addEventListener('ended',()=>para(c.hasAttribute('data-juego')?'Fin del audio. Si el Apple pide repetir, pulsa Reproducir otra vez.':'Fin del audio. Espera a que el Apple diga que ha terminado.'));
+  a.addEventListener('error',()=>{q.textContent='No se ha podido abrir el audio '+c.dataset.src+'.'});
+  b.addEventListener('click',()=>{if(!a.paused)return para('Parado. Para repetir, empieza siempre desde el principio.');
+    if(activo)activo('');activo=para;a.volume=1;a.muted=false;a.currentTime=0;
+    a.play().then(()=>{b.textContent='Parar';b.classList.add('on');pinta()}).catch(()=>{q.textContent='El navegador no ha dejado sonar el audio. Pulsa otra vez.'})});
+});
+</script>
+</body></html>

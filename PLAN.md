@@ -1,3 +1,42 @@
+# RETOMAR AQUÍ (27-12-2026)
+
+**Objetivo del usuario:** cargar el juego por audio en su Apple IIe, jugarlo sin fallos con uno o dos jugadores, grabarlo desde el propio juego en un
+disquete, y que sea variado y divertido. Sin música nueva. No publicar ni subir nada sin que lo pida.
+
+## Un solo juego
+Todas las ramas (ciudad y misiones, carretera viva, combate, música de fondo, espacio, figuras, pruebas masivas) están unidas aquí. Mandan `src/mundo.s` (mapa),
+`src/mision.s` (motor de misiones), `src/mcoche.s` y la carretera viva (`src/motor.s`, `render` propio). Ya no existen `encargos.s`, `msimula.s` ni la historia fija.
+
+- Quince misiones y seis encargos sin fin, 33 pantallas de seis barrios (`docs/MISIONES.md`, `docs/ESCENAS.md`).
+- Música de fondo en toda la ciudad y en el coche; las cargas solo la ponen en pausa (`docs/MUSICA.md`).
+- Memoria por turnos y almacén comprimido de 12 bloques; el reparto, los bytes libres y los tiempos de transición, en `docs/MEMORIA.md`.
+- Cinta de 16 bloques (el máximo): 1 min 32 s la rápida, 6 min 52 s la segura. `G` graba 35 pistas (el juego ocupa 20).
+
+## Antes de entregar cualquier cambio
+`tools/build.sh`, `checkmem.py floppy|block`, `pruebas.py`, `pruebas_mision.py`, `pruebas_carretera.py`, `pruebas_musica_coche.py`, `test_render.py`, `sombra.py`,
+`sin_iniciar.py`, `limites.py`, `media_hora.py`, `historia.py` (sin nada, `-2`, `-t`), `bot.py block|floppy`, `duelo_motor.py`, `tempo.py`, `afina.py` y, tras
+`cinta.py web`, `probar_cinta.py rapido` y `danos`. Si se toca dibujo o bucles, `calibra.py coche` y `calibra.py pie` (`docs/MUSICA.md`).
+
+## Prueba 3: ENTREGADA el 27-12-2026 (`build/prueba-3/`, no tocar)
+Es el commit `24233c3` de `/tmp/gta_p3` (copia en `build/copias/gta_p3.bundle`), igual byte a byte que lo que compila esta carpeta. Pasó todo lo de arriba, tres
+ciclos cinta → jugar → Ctrl-Reset → `G` → arrancar del disquete en el emulador fiel, arranque en Apple2TS y pruebas masivas al azar: 69 h sacaron un cuelgue real (morir en el aire encima de un hueco), arreglado, y otras 61 h ya sin ningún fallo grave.
+Sin resolver, de poca monta: un resto de 7 puntos durante un fotograma en la carretera (visto dos veces en 130 h de partidas al azar) y, si uno se sube
+al coche justo antes de una decisión, hay que bajarse para elegir.
+
+## Probado en el Apple real
+- `build/prueba-1/` y `build/prueba-2/` (no tocar): la carga por audio funcionó; la portada se iba sola por ruido en los botones (arreglado: todo botón pasa por
+  `pb0`, `botn` o `mbt`).
+- Prueba 3: el usuario dice «parece que funciona bien» (28-12-2026). Sin detalles todavía: falta confirmar disquete con `G`, A2Pico, joystick y dos jugadores.
+
+## Herramientas y copias
+`/tmp/a2venv` es un enlace a `build/venv` (macOS limpia `/tmp` cada noche; si falta: `ln -s $PWD/build/venv /tmp/a2venv`). `tools/copias.sh` guarda las copias de
+trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en `build/copias/antes-de-prueba-3.tgz`.
+
+## Falta
+1. Apuntar lo que cuente el usuario al seguir jugando, y confirmar lo de arriba en el Apple.
+2. Decidir dónde se aloja la página (nada publicado). Los `web/golpe*` son de la versión vieja y se pueden borrar.
+<!-- fin-retomar -->
+
 # PLAN — GTA VI adaptado a Apple IIe
 
 Estado al 26-12-2026: **conversión completa, portada 1-bit final, estribillo a 126 BPM, selección Lucía/Jason y verificación visual y técnica terminadas** (pendiente de decisión del usuario para commit/push/merge).
