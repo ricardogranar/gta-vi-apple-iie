@@ -52,7 +52,7 @@ Like the games of the time, each place plays one phrase of its song when you arr
 `web/index.html` lets you pick a language. In `web/en` (and in `web/es`, with Spanish file names):
 
 - `gta-en.dsk`, `gta-en.po`: disk image.
-- `gta-en-play-fast.wav` (1 min 34 s), `gta-en-play-safe.wav` (6 min 59 s): to play through the cassette input (type `LOAD` on the Apple). If a part
+- `gta-en-play-fast.wav` (1 min 34 s), `gta-en-play-safe.wav` (7 min 1 s): to play through the cassette input (type `LOAD` on the Apple). If a part
   fails, do not restart: rewind the audio and play it again; it only picks up what is missing.
 - `gta-en-make-floppy.wav`: writes the floppy straight from audio.
 

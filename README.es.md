@@ -58,7 +58,7 @@ detrás. Con `R` la canción suena en bucle y con `M` se quita. En la portada su
 `web/index.html` da a elegir idioma. En `web/es` (y en `web/en`, con los nombres en inglés):
 
 - `gta-es.dsk`, `gta-es.po`: imagen de disco.
-- `gta-es-jugar-rapido.wav` (1 min 34 s), `gta-es-jugar-seguro.wav` (6 min 59 s): para jugar por la entrada de cassette
+- `gta-es-jugar-rapido.wav` (1 min 34 s), `gta-es-jugar-seguro.wav` (7 min 1 s): para jugar por la entrada de cassette
   (escribe `LOAD` en el Apple). Si falla un trozo, no reinicies: rebobina el audio y vuelve a ponerlo; solo se recogen los que faltan.
 - `gta-es-grabar-disquete.wav`: graba el disquete desde el audio.
 

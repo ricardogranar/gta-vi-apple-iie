@@ -12,7 +12,7 @@ Todas las ramas (ciudad y misiones, carretera viva, combate, música de fondo, e
 - Música: una frase al llegar a cada sitio y silencio; R, en bucle; M, sin música (`docs/MUSICA.md`).
 - Créditos del principio: homenaje no oficial, basado en GTA de Rockstar, abierto y gratuito. Desde una tarjeta de bloques esperan 5 s o una tecla.
 - Memoria por turnos y almacén comprimido de 12 bloques; el reparto, los bytes libres y los tiempos de transición, en `docs/MEMORIA.md`.
-- Cinta de 16 bloques (el máximo): 1 min 34 s la rápida, 6 min 59 s la segura. `G` graba 35 pistas (el juego ocupa 20).
+- Cinta de 16 bloques (el máximo): 1 min 34 s la rápida, 7 min 1 s la segura. `G` graba 35 pistas (el juego ocupa 20).
 
 ## Antes de entregar cualquier cambio
 En los dos idiomas (las pruebas van en el de lo que haya compilado; lo más cómodo, una copia del árbol para cada uno y a la vez):
@@ -29,6 +29,8 @@ En los dos idiomas (las pruebas van en el de lo que haya compilado; lo más cóm
 - El vigilante de `tools/masivas` sabe ya que el silencio entre frases es legal y avisa si una frase acaba sin sonar (`SONIDO frase`; error 22 de `autoprueba.py`).
 - Última revisión, con prueba para cada cosa: el bombo del baile iba a otro paso que las flechas, M y R mantenidas se repetían en la armería y en los créditos del final, y la M de la
   portada no quitaba el bucle. El resultado final de las pruebas, en el PR.
+- **Club por dentro:** gráficos nuevos que ha hecho el usuario con otro modelo (stripclub, bailarinas, cabina de G.RICH DJ; `tools/escenas/playa.py`). Son definitivos: NO tocarlos.
+  Dejan el almacén casi lleno (21 octetos en español, 56 en inglés): cualquier texto o dibujo nuevo obliga a recortar antes en otro sitio.
 
 ## Prueba 3: ENTREGADA el 27-12-2026 (`build/prueba-3/`, no tocar)
 Es el commit `24233c3` de `/tmp/gta_p3` (copia en `build/copias/gta_p3.bundle`), igual byte a byte que lo que compila esta carpeta. Pasó todo lo de arriba, tres
