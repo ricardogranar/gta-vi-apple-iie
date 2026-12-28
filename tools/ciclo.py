@@ -7,7 +7,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); os.chdir(os.path.
 from jugador import J,Atasco
 from driver import disco
 from pruebas import hasta,codigo,HW
-a=argparse.ArgumentParser(); a.add_argument('-m',type=float,default=20); a.add_argument('-2',dest='dos',action='store_true'); a.add_argument('-t',action='store_true'); a.add_argument('-s',type=int,default=1); a.add_argument('-r',type=int,default=0); a.add_argument('-g',action='store_true'); a.add_argument('-w',default='web/gta-jugar-rapido.wav'); a.add_argument('-p',default='',help='deformacion del audio (tools/hw/README.md)'); A=a.parse_args()
+from idioma import web
+a=argparse.ArgumentParser(); a.add_argument('-m',type=float,default=20); a.add_argument('-2',dest='dos',action='store_true'); a.add_argument('-t',action='store_true'); a.add_argument('-s',type=int,default=1); a.add_argument('-r',type=int,default=0); a.add_argument('-g',action='store_true'); a.add_argument('-w',default=web('rapido')); a.add_argument('-p',default='',help='deformacion del audio (tools/hw/README.md)'); A=a.parse_args()
 R=random.Random(A.s); D=f'build/t/ciclo{os.getpid()}.po'
 def juega(j,minutos,resets=0):
     t0=j.reloj(); fin=t0+60*minutos; cortes=sorted(R.uniform(t0+20,fin) for _ in range(resets))

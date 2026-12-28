@@ -3,8 +3,10 @@ set -e
 cd "$(dirname "$0")/.."
 [ -n "$PY" ] || { PY=/tmp/a2venv/bin/python; [ ! -x build/venv/bin/python ] || PY=build/venv/bin/python; }   # el Python que tenga numpy y pillow
 mkdir -p build/tools build/t
+IDIOMA=${IDIOMA:-es}; export IDIOMA     # IDIOMA=en tools/build.sh: en ingles (tools/idioma.py)
 [ build/tools/apreta -nt tools/apreta.c ] || clang -O2 -w -o build/tools/apreta tools/apreta.c
 [ build/emu -nt tools/emu.c ] || clang -O2 -w -o build/emu tools/emu.c
+$PY tools/idioma.py
 $PY tools/trozos.py
 $PY tools/assets.py
 $PY tools/mundo.py     # misiones: guion, tablas y textos

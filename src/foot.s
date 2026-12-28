@@ -201,10 +201,18 @@ hudpie: jsr hudline
  jsr hudon
  lda #23
  sta hrow
- lda #28
+ lda #HBUS         ; (el rotulo acaba antes de la columna 33)
  sta hcol
  lda #<s_bus
  ldy #>s_bus
+.if INGLES
+ ldx np             ; "WANTED" no cabe detras de las balas del segundo jugador
+ beq :+
+ inc hcol
+ lda #<s_bus2
+ ldy #>s_bus2
+:
+.endif
  jsr print
  lda np
  bne :+
@@ -969,6 +977,8 @@ tkey: cmp #$20
  beq @j2
  cmp #'R'
  beq @ra
+ cmp #'M'
+ beq @mu
  cmp #'G'
  beq @gr
  cmp #'N'          ; empezar otra vez desde el principio
@@ -999,7 +1009,21 @@ tkey: cmp #$20
  adc #65
  jsr beepb
  bra @no
-@ra: lda mtrk
+@mu: stz mbuc        ; M: quita y pone la musica, y asi se queda al empezar a jugar (musini). Con ella se acaba el bucle, como en mtecla
+ lda moff
+ eor #1
+ sta moff
+ bra @sal
+@rs: stz moff       ; R sin musica: la pone
+@sal: lda $C010      ; al soltar la tecla: con la repeticion del teclado se quitaba y se ponia sola
+ bmi @sal
+ lda #$80          ; playtitle vuelve a empezar, con la misma emisora
+ sta gflag
+ sec
+ rts
+@ra: lda moff
+ bne @rs
+ lda mtrk
  inc
  cmp #3
  bne :+
@@ -1061,7 +1085,7 @@ sinpal: lda np       ; C=1: dos jugadores y no hay palanca; lo dice en la linea 
 tml: .lobytes TML
 tmh: .hibytes TML
 playtitle: stz mtrk
- stz mlim
+pltit: stz mlim
  lda #$80         ; portada: las teclas las atiende tkey
  sta mflags
  stz gflag
@@ -1072,9 +1096,14 @@ playtitle: stz mtrk
  lda #$80
  sta mvw
  sta mvw+2
- jsr playtrack
- lda gflag
+ lda moff
+ beq @son
+ jsr callada
+ bra @f
+@son: jsr playtrack
+@f: lda gflag
  beq :+
+ bmi pltit         ; M, o R sin musica
  jsr grabar        ; G: grabar el juego en disquete
  jsr tmenu
  bra playtitle
@@ -1098,6 +1127,23 @@ playtitle: stz mtrk
  ora #1
  sta rnd
  jmp newgame
+; la portada sin musica: lo mismo que playtrack, sin tocar el altavoz. Vuelve con un boton o con una tecla de las que acaban (tkey)
+callada: inc mct    ; (la semilla del azar sale de lo que se espera aqui)
+ bne :+
+ inc mct+1
+: stz t0            ; un parasito no es una pulsacion: 256 veces seguidas pulsado, unos 40 ms
+: jsr botn
+ bpl @k
+ dec t0
+ bne :-
+ rts
+@k: lda $C000
+ bpl callada
+ sta $C010
+ and #$7F
+ jsr tkey
+ bcc callada
+ rts
 .include "title_assets.inc"
 .include "portada.s"
 .include "relee.s"

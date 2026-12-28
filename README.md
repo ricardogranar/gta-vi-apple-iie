@@ -1,62 +1,74 @@
 # GTA VI — VICE CITY (Apple IIe)
 
-Reinterpretación de *Grand Theft Auto VI* para **Apple IIe Enhanced de 128 KB**, en
-ensamblador 65C02 y pantalla monocroma (280×192), de **[ricardostudio.com](https://ricardostudio.com)** (Ricardo Graña, «G.RICH»). Cabe
-en un disquete de 5,25".
+**English** · [Español](README.es.md)
 
-![Portada](web/captura.png)
+A reimagining of *Grand Theft Auto VI* for the **128 KB Apple IIe Enhanced**, written in 65C02 assembly for a monochrome screen (280×192),
+by **[ricardostudio.com](https://ricardostudio.com)** (Ricardo Graña, “G.RICH”). It fits on one 5.25" floppy, and it comes in English and Spanish.
 
-Al arrancar muestra la pantalla de créditos con el logo de **RICARDO//STUDIO** (saltable) seguida de la
-portada de **GTA VI / Vice City**. Lucía Caminos y Jason Duval (seleccionables en la
-portada con `←` / `→`) roban coches y copian una cinta en Leonida / Vice City: Downtown
-(`VICE RADIO`), Malibu Club, almacén `MALIBU 04` y el faro como final. La portada suena
-al estribillo de «Flower in a Hurricane» (Justice feat. Tame Impala, SZA y King Gizzard &
-The Lizard Wizard): bucle de 8 compases / 64 corcheas (~15,2 s a 126 BPM) a dos voces y
-percusión por el altavoz `$C030`, con fanfarria de objetivo a juego. Se conduce en tercera
-persona y se recorre a pie en vista lateral. El nivel de búsqueda aparece como **SE BUSCA**
-(0–5 barras) y el dinero en **$**.
+> Unofficial tribute, made by a fan and based on *Grand Theft Auto* by Rockstar Games. Not affiliated with, sponsored by or approved by
+> Rockstar Games or Take-Two Interactive. Trademarks, characters and music belong to their owners. Free and open project: not for sale.
 
-## Probarlo en el Mac
+![Title screen](web/en/cover.png)
+
+Lucia Caminos and Jason Duval steal cars, copy a tape they should not have and upset a very rich woman, in fifteen missions and six endless side jobs
+across 33 screens and six neighborhoods. You explore on foot, seen from the side, and drive in third person. The police remember you (**WANTED**, 0 to 5
+bars), money is in **$**, and one or two people can play. The title screen plays the chorus of “Flower in a Hurricane” (Justice feat. Tame Impala, SZA
+and King Gizzard & The Lizard Wizard) in two voices plus percussion through the Apple's built-in speaker.
+
+## Try it on a Mac
 
 ```sh
 brew install cc65 node
-tools/setup.sh      # solo la primera vez en cada clon
-./JUGAR.command     # abre el juego en el navegador, en localhost:6502
+tools/setup.sh      # only the first time in each clone
+./PLAY.command      # opens the game in your browser, at localhost:6502
+./JUGAR.command     # the same, in Spanish
 ```
 
-## Controles
+## Controls
 
-| | A pie | En coche |
+| | On foot | Driving |
 |---|---|---|
-| Portada: `1` / `2`, ← / → | uno o dos jugadores; Lucía o Jason | |
-| Portada: botón, `N` | empezar o seguir la partida; empezar otra | |
-| Portada: `G` | grabar el juego en un disquete. Mejor antes de jugar: después también vale, pero el disquete sale con otra portada | |
-| Palanca / flechas | correr, saltar, descolgarse | acelerar, frenar, girar |
-| Botón 0 / Z | disparar (o pegar, sin balas) | turbo |
-| Botón 1 / Espacio | entrar, robar, usar, hablar, pasar un diálogo | bajar (casi parado); en marcha, saltar al coche de al lado o disparar a la patrulla |
-| `M` / `R` | quitar o poner la música / otra emisora | igual |
-| `ESC` | pausa; `Q`, a la portada (la partida se conserva mientras no se apague) | igual |
+| Title: `1` / `2`, ← / → | one or two players; Lucia or Jason | |
+| Title: button, `N` | start or resume the game; start a new one | |
+| Title: `R`, `M` | next song; mute | |
+| Title: `G` | copy the game to a floppy (the program, not your progress). Best done before playing: it also works afterwards, but the floppy gets a different title picture | |
+| Stick / arrows | run, jump, climb down | accelerate, brake, steer |
+| Button 0 / Z | fire (or punch, when out of ammo) | turbo |
+| Button 1 / Space | enter, steal, use, talk, skip a line of dialogue | get out (almost stopped); on the move, jump to the car next to you or shoot at the police car |
+| `R` | loop the music; `R` again, next song | same |
+| `M` | mute; `M` again, back to normal | same (muted, you hear the engine) |
+| `ESC` | pause; `Q`, back to the title (your game is kept until you switch off) | same |
 
-Con dos jugadores, el primero usa la palanca y el segundo el teclado; con uno valen los dos (sin palanca conectada la portada avisa y no empieza). La
-línea de abajo dice siempre qué hay que hacer y hacia dónde. Quince misiones y seis encargos, en 33 pantallas de seis barrios.
+With two players, the first uses the joystick and the second the keyboard; with one, both work (with no joystick connected, the title screen warns you
+and does not start a two-player game). The line below the picture always says what to do and where to go.
 
-## En `web/`
+## Music
 
-- `gta.dsk`, `gta.po`: imagen de disco.
-- `gta-jugar-rapido.wav` (1 min 32 s), `gta-jugar-seguro.wav` (6 min 52 s): para jugar por la entrada de cassette
-  (escribe `LOAD` en el Apple). Si falla un trozo, no reinicies: rebobina el audio y vuelve a ponerlo; solo se recogen los que faltan.
-- `gta-grabar-disquete.wav`: graba el disquete desde el audio.
+Like the games of the time, each place plays one phrase of its song when you arrive and then goes quiet; the next place plays the phrase that follows.
+`R` makes the song loop and `M` mutes it. The title screen always plays the whole song.
 
-Si pulsas Ctrl-Reset mientras carga y luego `LOAD` no hace nada o sale `ERROR DE CARGA`, repite `LOAD`; si sigue igual, reinicia con
-Manzana abierta + Ctrl + Reset, pulsa Ctrl-Reset para salir al BASIC y escribe `LOAD` otra vez.
+## In `web/`
 
-## Desarrollo
+`web/index.html` lets you pick a language. In `web/en` (and in `web/es`, with Spanish file names):
 
-- `tools/build.sh` compila; `tools/release.sh` regenera `web/`.
-- `/tmp/a2venv/bin/python tools/bot.py floppy` (o `block`) juega la historia entera sola; las pruebas, en docs/MISIONES.md y docs/MEMORIA.md.
-- [docs/PROMPT.md](docs/PROMPT.md): por dónde empezar, qué documento cuenta cada cosa y las trampas conocidas.
+- `gta-en.dsk`, `gta-en.po`: disk image.
+- `gta-en-play-fast.wav` (1 min 34 s), `gta-en-play-safe.wav` (7 min 1 s): to play through the cassette input (type `LOAD` on the Apple). If a part
+  fails, do not restart: rewind the audio and play it again; it only picks up what is missing.
+- `gta-en-make-floppy.wav`: writes the floppy straight from audio.
 
-## Estado
+If you press Ctrl-Reset during the load and then `LOAD` does nothing or `LOADING ERROR` appears, type `LOAD` again; if nothing changes, restart with
+Open Apple + Ctrl + Reset, press Ctrl-Reset to get to BASIC and type `LOAD` once more.
 
-Prueba 3 (27-12-2026). Primera impresión del autor al probarla: parece que funciona bien. Pasa todas las pruebas automáticas y 61 horas de partidas al azar en
-emulador sin fallos graves. Por confirmar en el Apple IIe real: grabar un disquete con `G` y arrancar de él, y la carga con la A2Pico.
+## Development
+
+The source comments and the documents in `docs/` are in Spanish.
+
+- `IDIOMA=en tools/build.sh` builds the English version (without `IDIOMA`, the Spanish one); `tools/release.sh` regenerates `web/en` and `web/es`.
+- All texts are written in Spanish and translated in `tools/ingles.py`; if one is missing, the English build stops and says which.
+- `/tmp/a2venv/bin/python tools/bot.py floppy` (or `block`) plays the whole story by itself.
+- [docs/PROMPT.md](docs/PROMPT.md): where to start, what each document covers and the known traps.
+
+## Status
+
+An earlier version (Spanish only, with the music always playing) has been loaded on a real Apple IIe, with a good first impression. The current one (two
+languages, music in phrases, new credits) has been tested in emulators, not on the real machine yet.

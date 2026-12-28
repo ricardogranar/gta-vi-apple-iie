@@ -6,6 +6,7 @@
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.dirname(AQUI); sys.path.insert(0,AQUI)
 import mundo as m, font
+from idioma import T
 I=m.IDS.index; NO=255; HUECO=254        # HUECO: lo que cabe de guion en la auxiliar (GUIMAX de src/mundo.s, con numero y largo)
 def cajas_de(id,b):
     "tipo de las cajas fijas de cada sitio: 0 balas, 3 botiquin, 7 ninguna. Las armas buenas no estan por el suelo: se compran, se ganan o se le quitan a quien las lleva"
@@ -58,11 +59,12 @@ def mira(F,todo=True):
     return mal
 # --- textos cortos del motor (src/mision.s, mc_pue y mc_mod). Los verbos llevan un blanco al final si detras va el sitio
 VERBOS=[('ENTRAR','ENTRAR '),('SALIR','SALIR '),('SUBIR','SUBIR '),('BAJAR','BAJAR '),('ARMAS','VER LAS ARMAS'),('PINTAR','PINTURA NUEVA, $400'),('BAILAR','BAILAR'),('HABLAR','HABLAR'),('ROBAR','ROBAR EL COCHE'),('TUYO','SUBIR A TU COCHE'),('CALLE','SALIR A LA CALLE')]
+VERBOS=[(n,T(t)) for n,t in VERBOS]
 def textos():
     o=['; hecho por tools/ciudad.py: no tocar']+[f'{n}={font.ORDER.index(c)}' for n,c in (('MTIZQ','<'),('MTDER','>'),('MTPUNTO','.'))]
     by=lambda n,d: o.append(f'{n}: .byte '+','.join(map(str,d)))
-    by('mbot',font.enc('BOTÓN 1: ')); by('menc',font.enc('ENCARGO:')+[0]); at=0; b=[]
-    for n,t in VERBOS: o.append(f'VB{n}={at}'); assert len(t)+9+(max(len(v) for v in m.NOMBRE.values()) if t[-1]==' ' else 0)<=38; b+=font.enc(t)+[255]; at+=len(t)+1
+    B1=T('BOTÓN 1: '); by('mbot',font.enc(B1)); o.append(f'NBOT={len(B1)}'); by('menc',font.enc(T('ENCARGO:'))+[0]); at=0; b=[]
+    for n,t in VERBOS: o.append(f'VB{n}={at}'); assert len(t)+len(B1)+(max(len(v) for v in m.NOMBRE.values()) if t[-1]==' ' else 0)<=38; b+=font.enc(t)+[255]; at+=len(t)+1
     by('mverb',b); return '\n'.join(o)+'\n'
 def servicios():
     "textos y dibujos de src/servicios.s: el mostrador, la pista de baile y los creditos"
@@ -71,9 +73,10 @@ def servicios():
         b=[]
         for f,c,t in l: assert c+len(t)<=40; b+=[f,c]+font.enc(t)+[255]
         by(n,b+[255])
-    rot('strot',[(4,15,'LA ARMERÍA')]+[(6+i,9,f'{t:17}${c*100}') for i,(c,_,t) in enumerate(m.TIENDA)]+[(6+len(m.TIENDA),9,'SALIR'),(12,7,'ARRIBA/ABAJO   BOTÓN 1: SÍ')])
+    M=lambda f,t: (f,(40-len(t))//2,t)
+    rot('strot',[M(4,T('LA ARMERÍA'))]+[(6+i,9,f'{t:17}${c*100}') for i,(c,_,t) in enumerate(m.TIENDA)]+[(6+len(m.TIENDA),9,T('SALIR')),M(12,T('ARRIBA/ABAJO   BOTÓN 1: SÍ'))])
     C=['VICE CITY','UN JUEGO DE RICARDO GRAÑA','','POR ORDEN DE DEUDAS:','RAY, LA JEFA, EL CUBANO Y TITO','EL CAPITÁN, QUE SE MAREA','EL BECARIO, SIN COBRAR','REGINA, A SU PESAR','LA MADRE DE RAY, OYENTE NÚMERO 1','','GRACIAS POR JUGAR','','LA CIUDAD SIGUE: HAY ENCARGOS','BOTÓN 1: VOLVER A LA CALLE']
-    rot('scrot',[(3+i,(40-len(t))//2,t) for i,t in enumerate(C) if t]); o.append(f'NART={len(m.TIENDA)}')
+    rot('scrot',[(3+i,(40-len(t))//2,t) for i,t in enumerate(map(T,C)) if t]); o.append(f'NART={len(m.TIENDA)}')
     iz=['.....##.......','....###.......','...####.......','..#############','.##############','###############','###############','.##############','..#############','...####.......','....###.......','.....##.......']
     iz=[(q+'.'*14)[:14] for q in iz]; ar=['......##......','.....####.....','....######....','...########...','..##########..','.############.','.....####.....','.....####.....','.....####.....','.....####.....','.....####.....','.....####.....']
     F=[iz,[q[::-1] for q in iz],ar,ar[::-1]]; by('bflec',[sum(1<<k for k in range(7) if q[7*c+k]=='#') for f in F for q in f for c in (0,1)])

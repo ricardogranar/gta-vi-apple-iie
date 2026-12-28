@@ -1411,7 +1411,7 @@ mc_pis: ldy #27
  bra @tx
 @sb: ldy #2
  bra @tx
-@bt: ldx #6
+@bt: ldx #NBOT-3
 : lda mbot,x
  sta mbuf+27,x
  dex
@@ -1606,7 +1606,7 @@ mc_pue: ldx mla         ; "BOTON 1: " + verbo + sitio
 : lda mbot,y
  sta mbuf,y
  iny
- cpy #9
+ cpy #NBOT
  bne :-
 : lda mverb,x
  beq :+

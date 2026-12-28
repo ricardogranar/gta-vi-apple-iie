@@ -5,6 +5,7 @@
 import sys,os,re,random,subprocess,argparse
 AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.dirname(AQUI); os.chdir(RAIZ); sys.path.insert(0,AQUI)
 import mundo as m, font
+from idioma import P
 def emulador():      # el de siempre con tres ordenes mas
     s=open('tools/emu.c').read()
     for a,b in (("char l[512];","char l[8192];"),('    else if(!strncmp(l,"regs",4))','''    else if(!strncmp(l,"pokes ",6)){ char*q=l+6; int a0=strtol(q,&q,16); while(1){ char*e; int v0=strtol(q,&e,16); if(e==q)break; q=e; ram[0][a0++]=v0; } }
@@ -60,7 +61,7 @@ class Duelo:
         if b['gl']==m.NADA: a.pop('gt'); b.pop('gt')
         mal={k:(a[k],b[k]) for k in b if a[k]!=b[k]}
         modal=op in m.MODAL; s.P.pon('curm',0xF1 if modal else 0xF0); s.P.llama('mcompon'); t=''.join(LET[x] if x<len(LET) else '?' for x in s.P.g.pk('mbuf',38)); w=s.m.linea()
-        if op==m.O_TITULO: k=len(s.m.hechas); w=(f'{k+1}. ' if k<s.b.nm else 'ENCARGO: ')+s.m.texto; ok=t.strip()==w and abs(len(t)-len(t.rstrip())-(len(t)-len(t.lstrip())))<2
+        if op==m.O_TITULO: k=len(s.m.hechas); w=(f'{k+1}. ' if k<s.b.nm else P('ENCARGO:')+' ')+s.m.texto; ok=t.strip()==w and abs(len(t)-len(t.rstrip())-(len(t)-len(t.lstrip())))<2
         else: ok=t==w
         if s.ver: print(f'{q:24} {b["pc"]:04X} {t}')
         if mal or not ok: raise SystemExit(f'DISTINTOS tras {s.n} sucesos: {q}\n  {mal}\n  apple     |{t}|\n  referencia|{w}|\n  ultimos: {s.hist[-12:]}')

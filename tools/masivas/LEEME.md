@@ -12,7 +12,7 @@ Sirven para lo que no se le ocurre a nadie probar; lo que sí se nos ha ocurrido
 | `tools/masivas/masivas.py repite SEMILLA...` | repite esas partidas y dice qué ha salido en cada una |
 | `tools/masivas/masivas.py guion FICHERO.guion` | repite un fallo exactamente, instrucción a instrucción, sin el jugador: solo los mandos grabados |
 | `tools/masivas/masivas.py cobertura` | qué código no se ha ejecutado nunca |
-| `tools/masivas/autoprueba.py [números] [--tope S]` | mete 28 errores a propósito, uno por copia, y comprueba que el banco los caza (los dos últimos solo proceden si hay carretera viva; sirve también con `MASIVAS_RAIZ`) |
+| `tools/masivas/autoprueba.py [números] [--tope S]` | mete 29 errores a propósito, uno por copia, y comprueba que el banco los caza (los dos últimos solo proceden si hay carretera viva; sirve también con `MASIVAS_RAIZ`) |
 
 Con `MASIVAS_RAIZ=/otro/arbol` se prueba otro árbol sin copiar nada en él (salvo `build/masivas`).
 
@@ -46,7 +46,7 @@ los botones (`plan`, en `masivas.py`).
 | `SININI` | lee memoria que nadie ha escrito, también tras un cambio de turno |
 | `CONMUTADOR` | toca un $C0xx que no debe o llega a él con un índice que se sale |
 | `PARASITO` | un pico eléctrico cuenta como pulsación |
-| `SONIDO` | un efecto que no acaba; la música puesta y el altavoz quieto |
+| `SONIDO` | un efecto que no acaba; una frase que acaba sin haber sonado; en bucle, 8 s con el altavoz quieto. El silencio entre frases es legal (`mcal`) |
 | `RESTOS` `MARCADOR` `TEXTO` | la pantalla no es la de un repintado completo, hecho aparte con una copia de la máquina |
 
 `GRAVE` acaba la partida; lo demás se apunta y sigue. Si un aviso está mirado y no es un fallo, una línea en `conocidos.txt`: expresión, `  ;  ` y el porqué.

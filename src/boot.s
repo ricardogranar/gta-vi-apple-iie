@@ -8,6 +8,7 @@
 ; Ojo con la A2Pico: su firmware reciente solo arranca si $0800 vale 1, y el anterior devuelve $45 cambiado.
 .setcpu "65C02"
 .include "nblk.inc"
+.include "idioma.inc"
 .include "ranuras.inc"
 NBLK=NNUC+3+NALM+2
 NBAR=NALM
@@ -161,7 +162,12 @@ pags: .repeat NNUC,I
  .byte .mid(I*2,1,{RANURAS})
 .endrepeat
  .byte $42,$52
-tlee: .byte "ERROR AL LEER. PULSA CTRL-RESET"
+tlee:
+.if INGLES
+ .byte "READ ERROR. PRESS CTRL-RESET"
+.else
+ .byte "ERROR AL LEER. PULSA CTRL-RESET"
+.endif
 flee:
 .out .sprintf("arranque: %d de 512 bytes",*-$0800)
 .assert *<=$0A00,error,"el arranque no cabe en 512 bytes"

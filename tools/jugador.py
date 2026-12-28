@@ -371,7 +371,9 @@ class J(G):
         "nadie a la vista y nada que hacer: al centro de la pantalla"
         if not s.a_punto(140,s.y,60): s.palo(); s.f1()
     def turno(s):
-        s.mira(); op=s.mop; clave=(s.mhec,s.mpc)
+        s.mira()
+        if s.v('arm')>2: s.fl(1); return      # (se ha mirado mientras se dibuja una pantalla, que usa la pagina cero y la devuelve al acabar; el rango de verdad lo vigila masivas)
+        op=s.mop; clave=(s.mhec,s.mpc)
         s.vistas.add((s.scn,s.fmode))
         if clave!=getattr(s,'clave',None):
             s.clave=clave; s.bot(1,0)

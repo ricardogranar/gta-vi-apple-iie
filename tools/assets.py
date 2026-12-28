@@ -1,6 +1,7 @@
 import numpy as np, random
 from PIL import Image, ImageDraw
 import mock, font
+from idioma import T,INGLES; import idioma; idioma.escribe()
 HOR=85; N=75
 o=open('build/assets.inc','w'); o.write('.segment "COCHE"\n')   # tablas y coches: solo al volante
 def by(name,b):
@@ -31,7 +32,7 @@ f=[]
 for ch in font.ORDER:
     if ch in font.F7: f+=[sum((b=='#')<<k for k,b in enumerate(q)) for q in font.F7[ch]]+[0]; continue
     R=font.rows(ch); f+= [sum(b<<(k+1) for k,b in enumerate(q)) for q in R]+[0]
-by('dnom',[c for t in ('CENTRO','PLAYA','PUERTO','HABANA','AEROPUERTO','FARO') for c in font.enc(t.center(10))])   # nombres de los distritos
+by('dnom',[c for t in ('CENTRO','PLAYA','PUERTO','HABANA','AEROPUERTO','FARO') for c in font.enc(T(t).center(10))])   # nombres de los distritos
 o.write('.code\n'); by('fontd',f)   # fuente y musica: nucleo residente
 def st(n,t): by(n,font.enc(t)+[255])
 import music as _m
@@ -48,10 +49,11 @@ for i,h in enumerate(horizontes.D): by(f'hg{i}',h.bytes())
 o.close(); o=_o
 o=open('build/foot_assets.inc','w')
 oa=open('build/aux2_assets.inc','w')     # textos y cajas: memoria auxiliar de a pie (src/lucha.s)
-def msg(t): assert len(t)<=38,(t,len(t)); return font.enc(t)+[255]
+def msg(t): t=T(t); assert len(t)<=38,(t,len(t)); return font.enc(t)+[255]
 # Los textos salen en los dos turnos (showmsg es del nucleo) y cada uno lleva los suyos en su memoria auxiliar
 AMBOS=[('MPAUSA','PAUSA   ESC: SEGUIR   Q: SALIR'),
- ('MRADIO','VICE RADIO: APAGADA       M: ENCENDER'),('','VICE RADIO: FLOWER   M:QUITAR  R:OTRA'),('','VICE RADIO: AMANECE  M:QUITAR  R:OTRA'),('','VICE RADIO: EOO      M:QUITAR  R:OTRA')]
+ ('MRADIO','VICE RADIO: APAGADA       M: ENCENDER'),('','VICE RADIO: FLOWER   R:BUCLE  M:MUDO'),('','VICE RADIO: AMANECE  R:BUCLE  M:MUDO'),('','VICE RADIO: EOO      R:BUCLE  M:MUDO'),
+ ('','EN BUCLE: FLOWER     R:OTRA   M:MUDO'),('','EN BUCLE: AMANECE    R:OTRA   M:MUDO'),('','EN BUCLE: EOO        R:OTRA   M:MUDO')]   # radmsg (src/musica.s): MRADIO, +1 a +3 y, en bucle, +4 a +6
 APIE=[('MDET','¡HERIDO! TÓCALO PARA LEVANTARLO'),('MCAIDO','¡HAS CAÍDO! VUELVES A INTENTARLO'),('MMANDO','BOTÓN 0/Z: DISPARA  BOTÓN 1/ESP: USA'),
  ('MCAJ','BALAS DE PISTOLA: +12'),('','¡METRALLETA! MANTÉN PULSADO BOTÓN 0/Z'),('','¡ESCOPETA! TUMBA DE UN SOLO TIRO'),('','BOTIQUÍN: VIDA AL MÁXIMO'),('','DINERO: +$100'),
  ('MAPUN','¡TE APUNTA! SALTA LA BALA O DISPARA'),('MLLEGA','CUIDADO: LLEGA LA POLICÍA'),('MFUERA','¡FUERA! TIENES UN RESPIRO'),('MSIN','SIN BALAS: PEGA DE CERCA O BUSCA CAJAS'),
@@ -71,10 +73,10 @@ oa.write('.define MSL '+','.join('ms' if i in SOLOCOCHE else f'ms{i}' for i in r
 with open('build/cmsg_assets.inc','w') as oc:   # copia para el turno del volante, sin los que solo salen a pie (src/textos.s); esos quedan en blanco
     q=o; o=oc; by('cms',[255]); [by(f'cms{i}',msg(t)) for i,t in enumerate(MS) if i not in SOLOPIE]; o=q
     oc.write('.define CMSL '+','.join('cms' if i in SOLOPIE else f'cms{i}' for i in range(len(MS)))+'\ncmsl: .lobytes CMSL\ncmsh: .hibytes CMSL\n')
-o.write(f"GCORA={font.ORDER.index('f')}\nGSTAR={font.ORDER.index('s')}\n"); st('s_hud2','SE BUSCA'); st('s_kmh','KM/H     T'); o.write('.segment "COCHE"\n'); st('s_dano','DAÑO '); o.write('.segment "PIE"\n'); st('s_bus','BUSCA'); st('s_ayu','0/Z:TIRO  1/ESPACIO:USAR')
-by('s_rot',[x for t in ('VIDA','LUCÍA','JASON') for x in font.enc(t.ljust(7))+[255]])     # 8 bytes cada uno (hudjug)
+o.write(f"GCORA={font.ORDER.index('f')}\nGSTAR={font.ORDER.index('s')}\n"); st('s_hud2',T('SE BUSCA').ljust(8)); st('s_kmh',T('KM/H     T')); o.write('.segment "COCHE"\n'); st('s_dano',T('DAÑO ').ljust(5)[:5]); o.write('.segment "PIE"\n'); st('s_bus',T('BUSCA')); o.write(f"HBUS={33-len(T('BUSCA'))}\n"); INGLES and st('s_bus2',T('BUSCA2')); st('s_ayu',T('0/Z:TIRO  1/ESPACIO:USAR'))
+by('s_rot',[x for t in ('VIDA','LUCÍA','JASON') for x in font.enc(T(t).ljust(7))+[255]])     # 8 bytes cada uno (hudjug)
 ARMAS=['PISTOLA','METRALLETA','ESCOPETA','PUÑOS']
-for i,t in enumerate(ARMAS): st(f's_arm{i}',t.ljust(10))
+for i,t in enumerate(ARMAS): st(f's_arm{i}',T(t).ljust(10))
 for k,c in (('l','<'),('h','>')): o.write(f'arm{k}: .byte '+','.join(f'{c}s_arm{i}' for i in range(4))+'\n')
 # cajas de armas (src/lucha.s): 21x16 puntos, van tal cual sobre el fondo. '#' = negro
 def caja(*f):
@@ -169,10 +171,10 @@ def hgr(im):
         a=((y&7)<<10)+(((y>>3)&7)<<7)+(y>>6)*40; m[a:a+40]=b[y*40:y*40+40]
     return bytes(m)
 trozo('dibujo',hgr(scenes.s_title())); trozo('logo',hgr(scenes.s_splash()))
-TM=['>1 JUGADOR   2 JUGADORES    <> LUCÍA','>1 JUGADOR   2 JUGADORES    <> JASON','1  >2 JUG.  LUCÍA: JOY  JASON: TECLAS','1  >2 JUG.  JASON: JOY  LUCÍA: TECLAS','BOTÓN: JUGAR  R:RADIO  G:GRABAR DISCO','BOTÓN:SEGUIR N:NUEVA  R:RADIO  G:DISCO','G:GRABAR ANTES DE JUGAR   BOTÓN: JUGAR','CONECTA LA PALANCA PARA EL JUGADOR 1']
-for i,t in enumerate(TM): assert len(t)<=38,(t,len(t)); by(f's_tm{i}',font.enc(t.center(40))+[255])
+TM=['>1 JUGADOR   2 JUGADORES    <> LUCÍA','>1 JUGADOR   2 JUGADORES    <> JASON','1  >2 JUG.  LUCÍA: JOY  JASON: TECLAS','1  >2 JUG.  JASON: JOY  LUCÍA: TECLAS','BOTÓN:JUGAR  R:RADIO  M:MUDO  G:GRABAR','BOTÓN:SEGUIR N:NUEVA R/M:RADIO G:DISCO','G:GRABAR ANTES DE JUGAR   BOTÓN: JUGAR','CONECTA LA PALANCA PARA EL JUGADOR 1']
+for i,t in enumerate(map(T,TM)): assert len(t)<=38,(t,len(t)); by(f's_tm{i}',font.enc(t.center(40))+[255])
 # opcion GRABAR EN DISQUETE: parejas de filas (graba.s, gmsg)
 GM=['PON UN DISQUETE EN LA UNIDAD 1','SE BORRARÁ ENTERO   G: SÍ   ESC: NO','GRABANDO: NO ABRAS LA UNIDAD','¡LISTO! APAGA Y ARRANCA CON ÉL','NO ENCUENTRO LA UNIDAD DE DISCO','DISQUETE PROTEGIDO CONTRA ESCRITURA','','FALLO: ¿HAY DISQUETE? PRUEBA CON OTRO','G: REPETIR   ESC: VOLVER','SE GRABARÁ SIN EL DIBUJO DE PORTADA',' ']
-for i,t in enumerate(GM): assert len(t)<=38,(t,len(t)); by(f's_gm{i}',([0]*2+[54]*35+[0]*3 if not t else font.enc(t.center(40)))+[255])
+for i,t in enumerate(map(T,GM)): assert len(t)<=38,(t,len(t)); by(f's_gm{i}',([0]*2+[54]*35+[0]*3 if not t else font.enc(t.center(40)))+[255])
 o.write('.define GML '+','.join(f's_gm{i}' for i in range(len(GM)))+'\ngml: .lobytes GML\ngmh: .hibytes GML\n')
 o.close()

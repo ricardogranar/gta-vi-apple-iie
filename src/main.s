@@ -70,6 +70,7 @@ dhp: .res 1      ; impactos que aguanta la patrulla
 mmsg: .res 1     ; aviso temporal al volante y fotogramas que le quedan
 mtmr: .res 1
 njoy: .res 1     ; 1 = no hay palanca
+.include "idioma.inc"
 .include "foot_zp.inc"
 .include "coche_zp.inc"
 .bss

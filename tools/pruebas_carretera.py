@@ -3,6 +3,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(__file__))
 from driver import G
 import partida,mundo as m
 from partida import a_pie
+from idioma import P
 T=[]
 def t(f): T.append(f); return f
 def hasta(g,e,n=60): g.c(f'until {g.a(e):x} {n}'); assert g.rd().startswith('hit'),'no pasa por '+str(e)
@@ -260,7 +261,7 @@ def acelera_sin_turbo():
     assert g.pk('spd')==48 and 10<g.pk('nit')<45,(g.pk('spd'),g.pk('nit')); g.close()
 # --- segunda vuelta: lo que encontro la revision ---
 import re,font
-MSJ=[t for _,t in re.findall(r"\('(\w*)','((?:[^'])*)'\)",re.search(r"^AMBOS=.*?^MS=",open('tools/assets.py').read(),re.S|re.M)[0])]; assert len(MSJ)>40
+MSJ=[P(t) for _,t in re.findall(r"\('(\w*)','((?:[^'])*)'\)",re.search(r"^AMBOS=.*?^MS=",open('tools/assets.py').read(),re.S|re.M)[0])]; assert len(MSJ)>40
 linea=lambda g,p: partida.linea(g,p).rstrip()      # lo que se lee en la linea de mensajes de la pagina p
 def pedido(g): return ''.join(font.ORDER[c] for c in g.pk('mbuf',38)).rstrip()      # lo que se ha mandado escribir (mbuf)
 def entero(t):
@@ -298,7 +299,7 @@ def controles_con_trafico():
     g=alvolante(8,3); g.po('pst',0); g.po('ptm',99); g.po('pte',0); [pon(g,i,ok=0) for i in (4,7)]; g.po('ctl',1); g.po('ctq',2); g.po('ctm',0)   # avisado en el centro y puesto en una calle estrecha
     assert g.pk('pxl')<46; g.fl(1); assert g.pk('ctl')==2 and g.pk('ctq')==0 and g.pk('ox',8)[4]==32,'en la calle estrecha la valla del centro no deja paso'
     for _ in range(14): g.po('spd',30); g.po('pst',1); g.po('persec',20); g.po('mtmr',0); g.po('hits',0); g.fl(1)
-    assert linea(g,0x2000)==[m for m in MSJ if m.startswith('¡CONTROL! PASA POR LA IZ')][0],('con la valla delante manda por donde se pasa',linea(g,0x2000)); g.close()
+    assert linea(g,0x2000)==[m for m in MSJ if m.startswith(P('¡CONTROL! PASA POR LA IZ'))][0],('con la valla delante manda por donde se pasa',linea(g,0x2000)); g.close()
     g=alvolante(0,3); g.po('spd',44); pon(g,7,ok=0); g.po('ctl',2); g.po('pst',0); g.po('ptm',99); pon(g,4,ok=3,otyp=4,oz=20,ozf=0,ov=0,avr=1,pbaj=0,ox=0,oxt=0)
     for _ in range(70): g.po('pst',0); g.po('ptm',99); g.po('sig',3); g.po('px',0); g.po('ctm',30); g.po('curve',0); g.po('ctgt',0); g.joy(127,0); pon(g,7,ok=0); g.fl(1); (g.pk('ok',8)[4]==3 and g.pk('otyp',8)[4]!=4) and pon(g,4,ok=0)
     assert g.pk('hits')==2,('la valla cuenta doble una sola vez',g.pk('hits')); g.close()
@@ -319,7 +320,7 @@ def patrulla_al_lado_se_dispara():
                 g.po('spd',40); junta(g); assert not g.pk('robable'); g.c('btn 1 1'); g.fl(1); g.c('btn 1 0'); g.fl(1); assert not g.pk('rob') and g.pk('fmode')==1,'salta'; assert g.pk('pst')==(5 if n==tiros else 2),(two,s,n,g.pk('pst'),g.pk('dhp'))
                 if n<tiros:
                     for _ in range(22): g.po('spd',40); junta(g,ptm=90); g.fl(1)
-                    assert linea(g,0x2000)==[m for m in MSJ if m.startswith('¡PATRULLA ENC')][0],linea(g,0x2000)
+                    assert linea(g,0x2000)==[m for m in MSJ if m.startswith(P('¡PATRULLA ENC'))][0],linea(g,0x2000)
             assert g.pk('sig')==s-1 and g.pk('cash',4)!=c; g.close()
 @t
 def pasajero():
@@ -363,7 +364,7 @@ def rodeado():
             g.joy(127,0); g.fl(1)
             if f(): return k+1
     g=ini(); a=g.regs()[0]; v=[]; assert sigue_(g,140,lambda:(v.append(g.pk('tdet')),g.pk('fmode')==0 or g.pk('busted'))[1]),'no te detienen'; t=(g.regs()[0]-a)/1015625; assert 3.5<t<8 and max(v)==5 and all(x in v for x in (4,3,2,1)),(t,v); g.close()
-    g=ini(); sigue_(g,30); assert 0<g.pk('tdet')<5 and g.pk('robable')==8,(g.pk('tdet'),g.pk('robable')); assert linea(g,0x2000).startswith([m for m in MSJ if m.startswith('¡TE DETIENEN')][0]),linea(g,0x2000)
+    g=ini(); sigue_(g,30); assert 0<g.pk('tdet')<5 and g.pk('robable')==8,(g.pk('tdet'),g.pk('robable')); assert linea(g,0x2000).startswith([m for m in MSJ if m.startswith(P('¡TE DETIENEN'))][0]),linea(g,0x2000)
     g.po('tdet',1); g.po('csg',0); g.c('btn 1 1'); g.fl(1); g.c('btn 1 0'); assert g.pk('rob'); sigue_(g,14); assert g.pk('fmode')==1 and not g.pk('busted') and g.pk('tipoc')==3 and g.pk('hits')==0 and g.pk('tregua')>15 and g.pk('sig')==3 and not g.pk('tdet'),[g.pk(n) for n in ('fmode','busted','tipoc','hits','tregua','sig','tdet')]
     g.po('hits',8); g.po('tregua',0); g.po('spd',20); junta(g); g.fl(3); g.c('btn 1 1'); g.fl(1); g.c('btn 1 0'); sigue_(g,14); assert g.pk('hits')<2 and not g.pk('tregua'),'de patrulla a patrulla no hay tregua'; g.close()
     g=ini(); sigue_(g,20); 
@@ -391,8 +392,10 @@ def pausa_con_la_tecla_mantenida():
 def dificultad():
     "con una barra se escapa cualquiera; con 4 o 5, quien va a fondo sin turbo ni tiros acaba destrozado y detenido muchas veces, y quien usa lo que tiene suele librarse (tools/conductores.py)"
     import conductores as c
-    r={(p,s):[c.persigue(p,s,40+i,100) for i in range(n)] for p,s,n in (('torpe',1,8),('medio_nt',5,16),('medio',4,8))}; f=lambda k,z:sum(x['fin']==z for x in r[k])
-    assert f(('torpe',1),'libre')>=7,[x['fin'] for x in r['torpe',1]]; assert f(('medio_nt',5),'detenido')>=4 and f(('medio_nt',5),'libre')<=6,[x['fin'] for x in r['medio_nt',5]]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as ex: r={(p,s):list(ex.map(lambda i:c.persigue(p,s,40+i,100),range(n))) for p,s,n in (('torpe',1,8),('medio_nt',5,48),('medio',4,8))}     # (en medio_nt detienen a la mitad: con 16 partidas bajaba de 4 por puro azar)
+    f=lambda k,z:sum(x['fin']==z for x in r[k])
+    assert f(('torpe',1),'libre')>=7,[x['fin'] for x in r['torpe',1]]; assert f(('medio_nt',5),'detenido')>=12 and f(('medio_nt',5),'libre')<=18,[x['fin'] for x in r['medio_nt',5]]
     assert f(('medio',4),'libre')>=4 and sum(x['golpes'] for x in r['medio',4])>=16,[(x['fin'],x['golpes']) for x in r['medio',4]]
 if __name__=='__main__':
     import pruebas; pruebas.T[:]=T; pruebas.main()

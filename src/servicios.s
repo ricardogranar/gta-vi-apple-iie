@@ -16,6 +16,8 @@ bfr: .res 1        ; baile: fotogramas que lleva
 bpa: .res 1        ; flecha a la que toca
 bac: .res 1        ; aciertos
 bsa: .res 1        ; fotogramas que queda dando un salto
+bmt: .res 1        ; octavos de fotograma que faltan para el medio golpe siguiente: el bombo y las posturas, al paso de las flechas
+bmp: .res 1        ; medios golpes que lleva
 bpe: .res 1        ; 1 = suena EOO: los golpes van mas separados
 bdi: .res NPAS     ; las flechas (0-3)
 .segment "PIE"
@@ -215,7 +217,9 @@ armeria: lda #6
  bne @c
  jsr hudoff
 @l: jsr sespera
+ jsr campo           ; se mira cada dos campos, como en la calle: asi kbd distingue la autorrepeticion
  jsr mandos
+ jsr mtecla          ; M y R, tambien aqui
  lda kev
  cmp #$1B
  beq @fin
@@ -314,6 +318,10 @@ habla: ldx #4
 ; --- baile: 16 flechas que cruzan hacia la marca, al compas de lo que suena. Cada tres aciertos te buscan una barra menos ---
 ; Cada golpe dura 12 fotogramas con Flower y Amanece (479 ms) y 14,75 con EOO (589 ms); la musica empieza de nuevo tres golpes antes.
 baile: jsr mcalla
+ lda mbuc             ; se baila con la cancion entera, en bucle; al acabar, como estuviera
+ pha
+ lda #1
+ sta mbuc
  stz bpe
  lda mtrk
  jsr muscam
@@ -359,6 +367,9 @@ baile: jsr mcalla
  sta bdi,x
  dex
  bpl @g
+ stz bmt
+ lda #$FF
+ sta bmp
  stz bfr
  stz bpa
  stz bac
@@ -370,7 +381,11 @@ baile: jsr mcalla
  lda kev
  cmp #$1B
  jeq @fin
- ldx bpa
+ cmp #'M'             ; se baila igual, con el bombo solo. Aqui solo la quita: al volver a ponerla no iria al paso de las flechas. R no hace falta
+ bne :+
+ lda #1
+ sta moff
+: ldx bpa
  cpx #NPAS
  bcs @bai             ; ya no quedan: solo el ultimo salto
  txa
@@ -430,12 +445,20 @@ baile: jsr mcalla
  jsr frestore
  jsr fdraw
  jsr swap
- lda moff             ; sin musica, el bombo
+ lda bmt             ; medio golpe: 6 fotogramas, o 7,375 con EOO
+ sec
+ sbc #8
+ sta bmt
+ bcs :+
+ ldx bpe
+ adc @bt,x
+ sta bmt
+ inc bmp
+ lda bmp
+ lsr
+ bcs :+
+ lda moff             ; sin musica, el bombo, en los enteros
  beq :+
- lda bfr
- ldx #FPAS
- jsr @mod
- bne :+
  lda sfx
  bne :+
  lda #SPUNO
@@ -451,7 +474,12 @@ baile: jsr mcalla
  jcc @l
  lda bsa
  jne @l
-@fin: lda #148
+@fin: pla
+ ldx moff             ; quitada mientras se bailaba: tambien se acabo el bucle, como en mtecla
+ beq :+
+ lda #0
+: sta mbuc
+ lda #148
  sta ny
  stz sfx
  lda np
@@ -484,13 +512,7 @@ baile: jsr mcalla
  plx
  inx
  rts
-@mod: stx t0          ; Z=1 si A es multiplo de X
-: cmp t0
- bcc :+
- sbc t0
- bra :-
-: cmp #0
- rts
+@bt: .byte 4*FPAS,59 ; octavos de fotograma por medio golpe: 6 fotogramas, y 7,375 con EOO (bpe)
 ; columna de la flecha A: una por fotograma, y llega a la marca en el golpe A+3
 bcolu: sta t0
  asl
@@ -600,14 +622,7 @@ bpose: ldy #0
  bne :+
  lda mst
  bra @m
-: lda bfr             ; o, sin musica, dos por golpe
- ldx #0
-: cmp #FPAS/2
- bcc :+
- sbc #FPAS/2
- inx
- bra :-
-: txa
+: lda bmp             ; o, sin musica, dos por golpe
 @m: and #3
  tax
  lda @p,x
@@ -631,7 +646,9 @@ bpose: ldy #0
 @p: .byte 2,IDLE,6,IDLE
 @s: .byte 2,5,8,10,11,10,8,5,2
 ; --- creditos: despues de la ultima mision ---
-creditos: stz t0
+creditos: stz mfr      ; otro sitio: su frase de musica (no pasa por muslug)
+ stz mcal
+ stz t0
  lda #39
  sta t1
  stz t2
@@ -644,16 +661,24 @@ creditos: stz t0
  jsr jingle
  ldx #4               ; hasta 20 s, o un boton
 @m: phx
- lda #250
-@l: pha
+ lda #125
+@l: pha                ; (cada dos campos: por la autorrepeticion, como en la armeria)
+ jsr campo
  jsr campo
  jsr mandos
  pla
  bit vbt
  bmi @f
  ldx kev
+ beq @n
+ cpx #'M'             ; M y R son de la musica; cualquier otra, seguir
+ beq @mr
+ cpx #'R'
  bne @f
- dec
+@mr: pha
+ jsr mtecla
+ pla
+@n: dec
  bne @l
  plx
  dex

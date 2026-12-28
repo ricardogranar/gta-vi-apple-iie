@@ -135,13 +135,13 @@ def juega_azar(j,q,r,Q,vida):
 def m_(): import mundo; return mundo
 def frases(d):
     "lineas de texto que se han visto quietas en pantalla y no son ninguna de las del juego (vigia.c apunta en <semilla>.txt cada linea distinta): textos mezclados o a medias"
-    import font,mundo as m; from partida import guion
+    import font,mundo as m; from partida import guion; from idioma import P
     b=guion(); G={n:g for n,_,g in b.grupos}; e=re.escape; nom='(?:'+'|'.join(e(x) for x in G['mnom'])+')'; tip='(?:'+'|'.join(e(x) for x in G['mtip'])+')'; num=r'\d+'
     def t(x): return ''.join(nom if c=='_' else num if c=='#' else tip if c=='*' else '\\$?'+num if c=='$' else ' +' if c==' ' else num if c.isdigit() else e(c) for c in re.sub(r'\$?\d+(?:[.,]\d+)?',lambda q:'$' if q.group(0)[0]=='$' else '#',re.sub(' +',' ',x)))
-    a=open('tools/assets.py',encoding='utf8').read(); a=a[a.index('AMBOS=['):a.index('MS=[t for')]; ms=[x for _,x in re.findall(r"\('(\w*)','([^']*)'\)",a)]
+    a=open('tools/assets.py',encoding='utf8').read(); a=a[a.index('AMBOS=['):a.index('MS=[t for')]; ms=[P(x) for _,x in re.findall(r"\('(\w*)','([^']*)'\)",a)]
     pasos=[p for _,_,p in b.lista if p.texto is not None]; ob=G['mobj']+[p.texto for p in pasos if p.op>=m.O_IR]; li=[p.texto for p in pasos if p.op in (m.O_HABLA,m.O_CHARLA)]+ms+G['mavi']+G['mfal']+[x+' #' for x in ms]+[x+' $#' for x in G['mavi']]
-    pi=r'(?:(?:<\s*)?(?:COCHE|SAL|SUBE|BAJA|PUERTA|BOTÓN 1|\d+ KM|¡FRENA!|¡CERCA!|¡LEJOS!|\d+)?(?:\s*>)?)?'; X=[t(x) for x in li]+[r'\s*(?:'+num+r'\. |ENCARGO: )?'+t(n)+(r'(?: '+num+')?') for n in b.nombres]+[r'<\s*'+t(p.texto.split('|')[0]) for p in pasos if p.op==m.O_ELIGE and '|' in p.texto]
-    X+=[t(p.texto) for p in pasos if p.op==m.O_ELIGE]+[r'BOTÓN 1: (?:BAJAR|SALIR|SUBIR|ENTRAR|IR|VOLVER) (?:A LA CALLE|A LA AZOTEA|A TU COCHE|'+nom+')','BOTÓN 1: (?:HABLAR|BAILAR|COMPRAR|ROBAR EL COCHE|PINTAR.*|SALTAR A ESE COCHE)','']
+    pi=r'(?:(?:<\s*)?(?:'+'|'.join(e(P(x)) for x in ('COCHE','SAL','SUBE','BAJA','PUERTA','BOTÓN 1','¡FRENA!','¡CORRE!'))+r'|\d+ KM|\d+)?(?:\s*>)?)?'; X=[t(x) for x in li]+[r'\s*(?:'+num+r'\. |'+P('ENCARGO:')+' )?'+t(n)+(r'(?: '+num+')?') for n in b.nombres]+[r'<\s*'+t(p.texto.split('|')[0]) for p in pasos if p.op==m.O_ELIGE and '|' in p.texto]
+    X+=[t(p.texto) for p in pasos if p.op==m.O_ELIGE]+[e(P('BOTÓN 1: '))+x for x in ('(?:'+'|'.join(e(P(v)) for v in ('BAJAR ','SALIR ','SUBIR ','ENTRAR '))+')'+nom,'(?:'+'|'.join(e(P(v)) for v in ('VER LAS ARMAS','PINTURA NUEVA, $400','BAILAR','HABLAR','ROBAR EL COCHE','SUBIR A TU COCHE','SALIR A LA CALLE'))+')')]+['']
     R=re.compile('(?:'+'|'.join(f'(?:{x})' for x in X)+r')\s*\Z'); O=re.compile('(?:'+'|'.join(f'(?:{t(x)})' for x in ob)+r')\s*'+pi+r'\s*\d{0,3}\s*\Z'); O26=[re.compile(t(x)) for x in ob]; M={}
     for f in glob.glob(d+'/partidas/*.txt'):
         for l in open(f):
