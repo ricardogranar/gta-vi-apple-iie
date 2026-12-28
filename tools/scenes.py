@@ -3,6 +3,7 @@ import numpy as np, math, random
 from pathlib import Path
 from PIL import Image, ImageDraw
 from font import rows
+from idioma import T
 K,W,G,V,O,B,L,D=range(8); GY=148  # W blanco; L 75%, V 50%, G rayado, O 25%, B lineas, D 12%
 def new(c=K):
     im=Image.new('P',(280,160),c); return im,ImageDraw.Draw(im)
@@ -181,10 +182,12 @@ def _load_1bit(name):
     return im
 def s_splash():
     # Creditos: logo de ricardostudio.com a tamano real (229x17). Las dos barras, naranjas en el original, van a rayas.
-    # Las filas 160-163 quedan libres para la barra de carga (src/barra.inc).
+    # Debajo, de quien es cada cosa: es un homenaje sin animo de lucro. Las filas 180-183 quedan libres para la barra de carga (src/barra.inc).
     im=Image.new('P',(280,192),K); d=ImageDraw.Draw(im); g=np.asarray(Image.open(Path(__file__).with_name('ricardostudio.png')).convert('L'))
-    for y,x in zip(*np.nonzero(g)): im.putpixel(((280-g.shape[1])//2+int(x),62+int(y)),W)
-    centro(d,'RICARDOSTUDIO.COM',92,7); centro(d,'PRESENTA',112); centro(d,'UN JUEGO DE RICARDO GRAÑA "G.RICH"',132)
+    for y,x in zip(*np.nonzero(g)): im.putpixel(((280-g.shape[1])//2+int(x),22+int(y)),W)
+    centro(d,'RICARDOSTUDIO.COM',46,7); centro(d,T('PRESENTA'),62); centro(d,T('UN JUEGO DE RICARDO GRAÑA "G.RICH"'),76); d.line([26,94,253,94],fill=W)
+    for i,t in enumerate(('HOMENAJE NO OFICIAL, HECHO POR UN FAN,','BASADO EN GRAND THEFT AUTO DE ROCKSTAR GAMES.','SIN RELACIÓN CON ROCKSTAR NI TAKE-TWO.','MARCAS, PERSONAJES Y MÚSICA: DE SUS DUEÑOS.','PROYECTO ABIERTO Y GRATUITO. NO SE VENDE.')):
+        t=T(t); assert len(t)<=46,(len(t),t); centro(d,t,104+12*i+(4 if i>1 else 0)+(4 if i>3 else 0))
     return im
 def s_title():
     # Portada 1-bit 280x192 de GTA VI / Vice City (Apple IIe Hi-Res) guardada en tools/title_art.png

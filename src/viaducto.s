@@ -143,6 +143,8 @@ viamov: lda pte
  inc pte          ; por debajo: ya es el distrito nuevo
  ldy dsig
  sty dis
+ stz mfr           ; otro barrio, otro sitio: suena la frase siguiente de la cancion del coche
+ stz mcal
  lda kpx,y
  sta pxl
  lda px

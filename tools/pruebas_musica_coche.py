@@ -18,6 +18,7 @@ def canciones_enteras_al_volante():
     for trk in range(3):
         for esc in ('conduce','parado'):
             g=alvolante(3+5*trk,0); g.joy(127,0)
+            g.tap(ord('R'))
             while g.pk('mtrk')!=trk: g.tap(ord('R'))
             g.fl(4); g.c(f'traza {g.L["mst"]:x}'); n=len(music._toks(music.TRACKS[trk][0])); a=g.regs()[0]; k=0
             while g.regs()[0]-a<max(n+4,40)*music.CAMPOS[trk]*CAMPO:      # (con menos pasos, un campo de mas en el ultimo ya parece perder el compas)
@@ -27,7 +28,7 @@ def canciones_enteras_al_volante():
 @t
 def sirena_y_golpes_al_volante():
     "la sirena de la patrulla y la chapa suenan de vez en cuando por encima de la musica, que sigue al compas y vuelve a sonar"
-    g=alvolante(0,2); g.joy(127,0); g.fl(4); trk=g.pk('mtrk'); g.c(f'traza {g.L["mst"]:x}'); s=set(); r=n=0
+    g=alvolante(0,2); g.joy(127,0); g.tap(ord('R')); g.fl(4); trk=g.pk('mtrk'); g.c(f'traza {g.L["mst"]:x}'); s=set(); r=n=0
     for k in range(260):
         if k%60<45: mide_carretera.detras(g,k)
         else: mide_carretera.fijo(g,1,sig=2,pst=1,persec=60)            # y un golpe de chapa
@@ -38,7 +39,7 @@ def sirena_y_golpes_al_volante():
 @t
 def musica_al_robar_un_coche():
     "saltar a otro coche en marcha (hay que generar su dibujo) no corta la musica ni la saca del compas"
-    g=alvolante(0,0); g.joy(127,0); g.fl(4); trk=g.pk('mtrk'); g.c(f'traza {g.L["mst"]:x}')
+    g=alvolante(0,0); g.joy(127,0); g.tap(ord('R')); g.fl(4); trk=g.pk('mtrk'); g.c(f'traza {g.L["mst"]:x}')
     for tipo in (1,2,3,0):
         vacia(g,True); g.po('hits',0); g.po('inmune',0)
         for _ in range(9): pon(g,4,ok=3,otyp=tipo,oz=4,ozf=0,pbaj=0,ov=34,avr=0,ox=30,oxt=30); g.po('spd',36); g.po('px',0); g.po('gunt',0); g.po('sig',0); g.po('pst',0); g.fl(1)

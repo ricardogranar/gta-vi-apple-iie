@@ -29,7 +29,8 @@ E=[
 ('una mision que no se cumple',[('tras','mhecho',si('mhec',3,' rts\n'))],'NOAVANZA ATASCO DIFICIL'),
 ('una pantalla de la que no se sale',[('tras','chgscn',' ldx scn\n cpx #11\n bne @fz\n ldx #$FF\n stx chg\n jmp fdib\n@fz:\n')],'ATRAPADO ATASCO NOAVANZA'),
 ('la linea de texto se queda a medias',[('tras','pinpen',' lda lpa\n cmp #1\n bne @fz\n lda #20\n sta lpa\n@fz:\n')],'TEXTO'),
-('un sonido que no acaba',[('tras','suena',' ldx sfx\n beq @fz\n sec\n rts\n@fz:\n')],'SONIDO'),
+('las notas de la musica no suenan',[('re',r': sta mns\n@sig:',': stz mns\n@sig:')],'SONIDO','parado normal pausas'),
+('un sonido que no acaba',[('re',r' stz sfx\n jsr suena\n',' jsr suena\n')],'SONIDO'),
 ('pisa el almacen',[('tras','swapp',si('ny',92,' sta $C005\n sta $6123\n sta $C004\n'))],'ESCRIBE TROZO','dos'),
 ('al volante no borra lo viejo',[('tras','borra',si('px',10,' rts\n'))],'RESTOS'),
 ('una caja cogida solo se borra en una pagina',[('re',r' tsb cpend\+1\n','')],'RESTOS'),
@@ -40,7 +41,7 @@ PROPIOS=26       # los de detras son de la carretera viva: en un arbol sin ella 
 def copia(d,cambios):
     shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
     for x in ('src','tools','docs'): shutil.copytree(f'{RAIZ}/{x}',f'{d}/{x}',ignore=shutil.ignore_patterns('__pycache__'))
-    shutil.copytree(f'{RAIZ}/build',f'{d}/build',ignore=lambda p,n: [x for x in n if x in ('masivas','t') or x.startswith(('snap','base'))]); os.makedirs(d+'/build/t'); pend=[]
+    shutil.copytree(f'{RAIZ}/build',f'{d}/build',ignore=lambda p,n: [x for x in n if x in ('masivas','t','venv') or x.startswith(('snap','base'))]); os.makedirs(d+'/build/t'); pend=[]
     for c in cambios:
         if c[0]=='disco': pend.append(c[1]); continue
         if c[0]=='fin': open(d+'/src/main.s','a').write('.zeropage\nfzv: .res 1\n.code\n' if False else '\n.segment "ZPPIE": zeropage\nfzv: .res 1\n.code\n'); continue
@@ -52,7 +53,7 @@ def copia(d,cambios):
             else: t,n=re.subn(c[1],lambda m:c[2],s,count=1)
             if n: open(p,'w',encoding='utf8').write(t); ok=True; break
         if not ok: return f'no encuentro donde ponerlo: {c[1][:40]!r}'
-    r=subprocess.run(['nice','sh','tools/build.sh'],cwd=d,capture_output=True,text=True)
+    r=subprocess.run(['nice','sh','tools/build.sh'],cwd=d,capture_output=True,text=True,env=dict(os.environ,PY=sys.executable,IDIOMA=open(RAIZ+'/build/idioma').read().strip()))   # el Python copiado no arranca fuera de su sitio
     if r.returncode or not os.path.exists(d+'/build/golpe.po') or open(d+'/build/golpe.po','rb').read()==open(RAIZ+'/build/golpe.po','rb').read() and not pend: return 'no compila: '+' '.join((r.stderr+r.stdout).strip().split('\n')[-3:])
     for q in pend: b=bytearray(open(d+'/build/golpe.po','rb').read()); b[q]^=0x5A; open(d+'/build/golpe.po','wb').write(b)
 def uno(i,fin,sig=0):

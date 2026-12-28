@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera los audios de cassette: web/gta-jugar-rapido.wav y web/gta-jugar-seguro.wav.
+"""Genera los audios de cassette que cargan y arrancan el juego, el rapido y el seguro, en la carpeta de su idioma (web/es o web/en; nombres: tools/idioma.py).
 
 Uso: tools/cinta.py [carpeta]        (despues de tools/build.sh; necesita ca65, clang y numpy)
 
@@ -32,6 +32,8 @@ engancharse.
 """
 import os, re, subprocess, sys, zlib
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import idioma
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 CPS = 1015625.0            # Apple IIe PAL: 65 ciclos cada 64 us
 MARGEN = 1.6
@@ -130,7 +132,7 @@ def main(sal):
     # preparacion: ademas de lo medido, pitido de la ROM (0,1 s), RUN, comprobacion del programa y textos
     espera = (prep + len(tape) * 40 + 120 * 600) * MARGEN / CPS + 0.35
     print(f'  cargador {len(tape)} bytes; {len(sec)} sectores; por sector {max(cic[:15]) / CPS * 1000:.1f} ms, por bloque hasta {max(cic) / CPS * 1000:.0f} ms')
-    for fn, m in (('gta-jugar-rapido.wav', RAPIDO), ('gta-jugar-seguro.wav', SEGURO)):
+    for fn, m in ((idioma.WEB[idioma.IDIOMA]['rapido'], RAPIDO), (idioma.WEB[idioma.IDIOMA]['seguro'], SEGURO)):
         s = audio(m, tape, espera, sec, fin, cic); d = wav(os.path.join(sal, fn), s.muestras(m['sr']), m['sr'])
         print(f'  {fn}: {d:.1f} s, {os.path.getsize(os.path.join(sal, fn)) / 1e6:.2f} MB')
-if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else f'{R}/web')
+if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else f'{R}/{idioma.web()}')

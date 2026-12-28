@@ -8,6 +8,7 @@ import mundo as m, font
 from driver import G
 from partida import en,a_pie,libre,vacia,linea,pasos,guion,foto,arranca
 from jugador import J,fichas,Atasco
+from idioma import P
 T=[]
 def t(f): T.append(f); return f
 LEFT,RIGHT,UP,DOWN,SPC,ESC=0x08,0x15,0x0B,0x0A,0x20,0x1B
@@ -113,15 +114,15 @@ def puertas():
         for i in (4,7):
             x,y,d=F[n][i:i+3]
             if d==255 or d>=128: continue
-            lleva(g,n,d=d); g.po2('nx',2*x); g.po('ny',y); g.po('ngr',1); limpia(g); a=visible(g); assert 'BOTÓN 1' in a,(n,a); textos.add(a)
+            lleva(g,n,d=d); g.po2('nx',2*x); g.po('ny',y); g.po('ngr',1); limpia(g); a=visible(g); assert P('BOTÓN 1') in a,(n,a); textos.add(a)
             g.btn(1,2); g.fl(4); assert g.pk('scn')==d,(n,d,g.pk('scn')); vacia(g); q=next(j for j in (4,7) if F[d][j+2]==n); assert abs(g.w('nx')-2*F[d][q])<4 and g.pk('ny')==F[d][q+1],(n,d,g.w('nx'),F[d])
-            limpia(g); assert 'BOTÓN 1' in visible(g),(d,visible(g)); g.btn(1,2); g.fl(4); assert g.pk('scn')==n,(n,d,'no vuelve'); vacia(g)
+            limpia(g); assert P('BOTÓN 1') in visible(g),(d,visible(g)); g.btn(1,2); g.fl(4); assert g.pk('scn')==n,(n,d,'no vuelve'); vacia(g)
     assert len(textos)>=8,textos; g.close()
 @t
 def azotea():
     "por la escalera de CEN4 se sube a la azotea con el boton 1 o de un salto, y se baja a lo alto de la escalera"
     for salto in (0,1):
-        g=a_pie(3); lleva(g,3,d=4); g.po2('nx',104); g.po('ny',64); g.po('ngr',1); limpia(g); assert 'AZOTEA' in visible(g),visible(g)
+        g=a_pie(3); lleva(g,3,d=4); g.po2('nx',104); g.po('ny',64); g.po('ngr',1); limpia(g); assert P('AZOTEA') in visible(g),visible(g)
         if salto: g.joy(127,0); g.fl(12); g.joy(); g.fl(4)
         else: g.btn(1,2); g.fl(4)
         assert g.pk('scn')==4,(salto,g.pk('scn')); vacia(g); g.po2('nx',14); g.joy(0); g.fl(5); g.joy(); g.fl(4); assert g.pk('scn')==3 and g.pk('ny')==64,(g.pk('scn'),g.pk('ny')); g.close()
@@ -168,7 +169,7 @@ def coches_aparcados():
     F=fichas(); n0=0
     for n in range(33):
         if not F[n][10]: continue
-        g=a_pie(n); g.po('mtmr',0); g.po('oft',0); g.po2('nx',2*F[n][10]); g.po('ny',148); g.po('ngr',1); g.fl(8); a=visible(g); assert 'BOTÓN 1' in a,(n,a)
+        g=a_pie(n); g.po('mtmr',0); g.po('oft',0); g.po2('nx',2*F[n][10]); g.po('ny',148); g.po('ngr',1); g.fl(8); a=visible(g); assert P('BOTÓN 1') in a,(n,a)
         g.c('btn 1 1','run 10','btn 1 0','run 120'); g.fl(2); assert (g.pk('fmode'),g.pk('tipoc'))==(1,F[n][11]),(n,g.pk('fmode'),g.pk('tipoc'))
         p=g.pk('seg')//2; assert m.PARADA[p]==n or m.PARADA[p] in cerca(n),(n,p,m.PARADA[p]); n0+=1
         g.po('sig',0); g.po('spd',0); g.po('pst',0); g.po('seg',2*p); g.fl(2); g.c('btn 0 1','run 10','btn 0 0','run 20'); g.fl(2); g.btn(1,2); g.c('run 60'); g.fl(3)
@@ -199,16 +200,16 @@ def al_volante(g,n):       # con el coche de la pantalla n
 def progreso():
     "al volver a la portada la partida sigue donde estaba, a pie y al volante; N empieza otra"
     for k,volante in ((4,0),(9,1)):
-        g=G(); g.c('run 400'); q=linea(g,0x4000,184,0,40); assert 'JUGAR' in q and 'NUEVA' not in q,q; g.close()
+        g=G(); g.c('run 400'); q=linea(g,0x4000,184,0,40); assert P('JUGAR') in q and P('NUEVA') not in q,q; g.close()
         f=fotografia(k,0); f.update(coche=None,scn=0); g=en(k,clase=G,**f); quita(g); vacia(g)
         if volante: al_volante(g,0)
-        d=din(g); pc=g.w('mpc'); g.c(f'key {ESC:x}','run 30','key 51','run 400'); assert g.pk('fval')==0xA5; q=linea(g,0x4000,184,0,40); assert 'SEGUIR' in q and 'N:NUEVA' in q,q
+        d=din(g); pc=g.w('mpc'); g.c(f'key {ESC:x}','run 30','key 51','run 400'); assert g.pk('fval')==0xA5; q=linea(g,0x4000,184,0,40); assert P('SEGUIR') in q and P('N:NUEVA') in q,q
         arranca(g); e=(g.pk('mhec'),din(g),g.w('mpc'),g.pk('mmar')); assert e==(k,d,pc,f['marcas']) or e[0]==k and e[2]<=pc,(e,k,d,pc)
         g.c(f'key {ESC:x}','run 30','key 51','run 400','key 4e','run 30'); arranca(g); assert (g.pk('mhec'),din(g),g.pk('mmar'),g.w('mpc'))==(0,350,0,0),(g.pk('mhec'),din(g),g.w('mpc')); g.close()
 # --- los servicios ---
 ARMAS=ID['ARMAS']; HAB3=ID['HAB3']; CLUB=ID['CLUB']
 def tienda(two=False,modo='palanca',**f):
-    g=a_pie(ARMAS,two=two,foto_=f); F=fichas()[ARMAS]; i=next(i for i in (4,7) if F[i+2]==0x80); g.po('mtmr',0); g.po('oft',0); g.po2('nx2' if modo=='dos' else 'nx',2*F[i]); g.po2('nx' if modo=='dos' else 'nx2',2*F[i]-100); g.fl(8); assert 'BOTÓN 1' in visible(g),visible(g)
+    g=a_pie(ARMAS,two=two,foto_=f); F=fichas()[ARMAS]; i=next(i for i in (4,7) if F[i+2]==0x80); g.po('mtmr',0); g.po('oft',0); g.po2('nx2' if modo=='dos' else 'nx',2*F[i]); g.po2('nx' if modo=='dos' else 'nx2',2*F[i]-100); g.fl(8); assert P('BOTÓN 1') in visible(g),visible(g)
     g.c('hold 20' if modo!='palanca' else 'btn 1 1','run 8','hold 0','btn 1 0','run 20'); return g
 def baja(g,modo):
     if modo=='palanca': g.joy(127,255); g.c('run 5'); g.joy(); g.c('run 5')
@@ -233,15 +234,27 @@ def armeria():
 def botiquin_sin_falta():
     "con la vida entera el botiquin no se cobra y se dice por que; con dos jugadores, basta con que le falte a uno"
     for two in (False,True):
-        g=tienda(two=two,cash=900); [baja(g,'palanca') for _ in range(3)]; assert g.pk('vop')==3; compra(g,'palanca'); assert din(g)==900 and 'YA TIENES TODA LA VIDA' in visible(g),(din(g),visible(g))
+        g=tienda(two=two,cash=900); [baja(g,'palanca') for _ in range(3)]; assert g.pk('vop')==3; compra(g,'palanca'); assert din(g)==900 and P('YA TIENES TODA LA VIDA') in visible(g),(din(g),visible(g))
         g.po('hp2' if two else 'hp',3); g.c('run 60'); compra(g,'palanca'); assert din(g)==600 and g.pk('hp')==6 and (g.pk('hp2')==6 or not two),(din(g),g.pk('hp'),g.pk('hp2')); g.close()
 @t
 def radio_contesta():
     "M y R sacan enseguida el nombre de la emisora, tambien delante de una puerta, de un coche o en una parada; luego vuelve la oferta"
     n=ID['CEN1']; g=a_pie(n); limpia(g)
-    for q in (4,10): g.po2('nx',2*fichas()[n][q]); g.po('mtmr',0); g.fl(30); assert 'BOTÓN 1' in visible(g) or 'VE A' in visible(g),visible(g); [(g.tap(ord(k)),g.fl(8),mira_radio(g,k)) for k in 'RMMR']; g.fl(90); assert 'VICE RADIO:' not in visible(g),visible(g)
-    al_volante(g,n); g.fl(20); [(g.tap(ord(k)),g.fl(4),mira_radio(g,k)) for k in 'RMMR']; g.fl(90); assert 'VICE RADIO:' not in visible(g),visible(g); g.close()
-def mira_radio(g,k): assert 'VICE RADIO:' in visible(g),(k,visible(g))
+    for q in (4,10): g.po2('nx',2*fichas()[n][q]); g.po('mtmr',0); g.fl(30); assert P('BOTÓN 1') in visible(g) or P('VE A') in visible(g),visible(g); [(g.tap(ord(k)),g.fl(8),mira_radio(g,k)) for k in 'RMMR']; g.fl(90); assert 'VICE RADIO:' not in visible(g) and P('EN BUCLE:') not in visible(g),visible(g)
+    al_volante(g,n); g.fl(20); [(g.tap(ord(k)),g.fl(14),mira_radio(g,k)) for k in 'RMMR']; g.fl(90); assert 'VICE RADIO:' not in visible(g) and P('EN BUCLE:') not in visible(g),visible(g); g.close()      # (al volante cada linea se queda al menos MMIN fotogramas)
+def mira_radio(g,k):
+    n='VICE RADIO: APAGADA' if g.pk('moff') else ('EN BUCLE: ' if g.pk('mbuc') else 'VICE RADIO: ')+('FLOWER','AMANECE','EOO')[g.pk('mtrk')]; assert visible(g).startswith(P(n)),(k,n,visible(g))
+@t
+def musica_en_servicios():
+    "M y R tambien valen en la armeria y en los creditos del final, y M en el baile; al seguir una partida desde la portada, el bucle y el silencio siguen como estaban"
+    e=lambda g: (g.pk('moff'),g.pk('mbuc'))
+    def toca(g,k): g.c(f'hold {ord(k):x}','run 5','hold 0','run 8')
+    for two in (False,True):
+        g=tienda(two=two); toca(g,'R'); assert e(g)==(0,1); toca(g,'M'); assert e(g)==(1,0); toca(g,'M'); assert e(g)==(0,0); toca(g,'R'); g.c('key 1b','run 60'); g.fl(3); assert e(g)==(0,1) and g.pk('scn')==ARMAS; g.close()
+    for k in ('','M','MM'):      # (bailando, M solo la quita: vuelve al acabar, con otra M)
+        g=pista(); g.fl(6); [toca(g,x) for x in k]; q=int('M' in k); assert e(g)==(q,1),(k,e(g)); g.c(f'key {ESC:x}','run 60'); g.fl(3); assert e(g)==(q,0),(k,e(g)); g.tap(ord('M')); g.fl(2); assert e(g)==(1-q,0); g.close()
+    for k,q in (('R',(0,1)),('RRR',(0,1)),('M',(1,0))):
+        g=a_pie(0); [(g.tap(ord(x)),g.fl(6)) for x in k]; r=g.pk('emis',3); assert r[0]==(2 if k=='RRR' else 0); g.c(f'key {ESC:x}','run 30','key 51','run 400','btn 1 1','run 6','btn 1 0','run 100'); g.fl(3); assert g.pk('fmode')==0 and e(g)==q and g.pk('emis',3)==r and g.pk('mtrk')==r[0],(k,e(g),r); g.close()
 @t
 def compra_no_se_pierde():
     "lo comprado se conserva si luego se falla"
@@ -251,9 +264,9 @@ def taller():
     "pintar el coche quita la busqueda y cuesta $400; sin dinero, lo que lleves; si no te buscan no cobra"
     F=fichas()[HAB3]; i=next(i for i in (4,7) if F[i+2]==0x81)
     for sig,d0,sig1,d1 in ((4,500,0,100),(3,100,0,0),(0,500,0,500)):
-        g=a_pie(HAB3,foto_=dict(cash=d0)); g.po('sig',sig); vacia(g); g.po('mtmr',0); g.po2('nx',2*F[i]); g.fl(8); assert 'BOTÓN 1' in visible(g); g.btn(1,2); g.c('run 200'); g.fl(6); assert (g.pk('sig'),din(g))==(sig1,d1),(sig,d0,g.pk('sig'),din(g)); g.close()
+        g=a_pie(HAB3,foto_=dict(cash=d0)); g.po('sig',sig); vacia(g); g.po('mtmr',0); g.po2('nx',2*F[i]); g.fl(8); assert P('BOTÓN 1') in visible(g); g.btn(1,2); g.c('run 200'); g.fl(6); assert (g.pk('sig'),din(g))==(sig1,d1),(sig,d0,g.pk('sig'),din(g)); g.close()
 def pista(two=False,tecla=False,**v):
-    g=a_pie(CLUB,two=two,**v); g.po('mtmr',0); g.po('oft',0); g.po2('nx',196); g.po('sig',5); vacia(g); g.fl(8); assert 'BOTÓN 1' in visible(g),visible(g); g.c('hold 20' if tecla else 'btn 1 1','run 5','hold 0','btn 1 0','run 4'); return g
+    g=a_pie(CLUB,two=two,**v); g.po('mtmr',0); g.po('oft',0); g.po2('nx',196); g.po('sig',5); vacia(g); g.fl(8); assert P('BOTÓN 1') in visible(g),visible(g); g.c('hold 20' if tecla else 'btn 1 1','run 5','hold 0','btn 1 0','run 4'); return g
 @t
 def baile():
     "16 flechas: bien bailadas quitan hasta cinco barras; sin hacer nada, ninguna; ESC sale; con la palanca, el teclado y el segundo jugador"
@@ -280,9 +293,9 @@ def contactos():
     for n in range(33):
         if not F[n][46]: continue
         g=a_pie(n); g.po('mtmr',0); g.po('oft',0); g.po2('nx',2*F[n][46]); g.po('ny',148); g.po('ngr',1); g.fl(8); a=visible(g)
-        if 'BOTÓN 1' in a and 'ENTRAR' not in a and 'SALIR' not in a: g.btn(1,2); g.fl(6); r.add(visible(g).strip())
+        if P('BOTÓN 1') in a and P('ENTRAR') not in a and P('SALIR') not in a: g.btn(1,2); g.fl(6); r.add(visible(g).strip())
         g.close()
-    assert len(r)>=3 and all(':' in x and 'BOT' not in x for x in r) and not any('~' in x for x in r),r
+    assert len(r)>=3 and all(':' in x and P('BOT') not in x for x in r) and not any('~' in x for x in r),r
 @t
 def creditos():
     "tras la ultima mision salen los creditos, se quitan con el boton y siguen los encargos"
@@ -291,7 +304,8 @@ def creditos():
     for _ in range(40):
         if g.pk('mhec')>k: break       # y no se toca nada mas: el boton quitaria los creditos
         g.btn(1,2); g.fl(6)
-    assert g.pk('mhec')==k+1,(g.pk('mhec'),g.pk('mop')); g.c('run 200'); f=g.regs()[1]; g.c('run 40'); assert g.regs()[1]==f,'no salen los creditos'; g.shot('build/t/creditos.ppm')
+    assert g.pk('mhec')==k+1,(g.pk('mhec'),g.pk('mop')); v=[(g.c('run 3'),g.pk('mns'))[1] for _ in range(66)]; assert 0x80 in v[20:],'sin musica'; f=g.regs()[1]; g.c('run 40'); assert g.regs()[1]==f,'no salen los creditos'; g.shot('build/t/creditos.ppm')
+    for x,q in (('M',1),('M',0),('R',0)): g.c(f'hold {ord(x):x}','run 5','hold 0','run 10'); assert g.regs()[1]==f and g.pk('moff')==q,(x,'M y R no quitan los creditos')
     g.c('btn 1 1','run 10','btn 1 0','run 60'); quita(g); assert g.pk('mhec')==k+1 and g.pk('mop')>=m.O_IR; g.close()
 # --- fallos encontrados al revisar (27-12-2026) ---
 def pasos_de(op,k): return next(q[0] for q in pasos(k) if q[1]==op)
@@ -301,13 +315,13 @@ def distancia_al_volante():
     pc=pasos_de(m.O_LLEVAR,0); d=ID['PLA2']; p=m.PARADA.index(d); g=en(pc=pc,scn=d,coche=0,seg=2); g.po('mtmr',0)
     for seg in range(2,16):
         g.po('sig',0); g.po('pst',0); g.po('spd',30); g.po('seg',seg); g.fl(3); a=visible(g)[26:34].strip()
-        assert a in {'¡FRENA!' if q//2>=p else f'{2*p-q} KM' for q in (seg,g.pk('seg'))},(seg,g.pk('seg'),a)
-    g.po('spd',0); g.fl(4); g.po('spd',0); g.fl(4); assert g.pk('seg')//2>p and 'BAJAR AL CLUB' in visible(g),(g.pk('seg'),visible(g))
+        assert a in {P('¡FRENA!') if q//2>=p else f'{2*p-q} KM' for q in (seg,g.pk('seg'))},(seg,g.pk('seg'),a)
+    g.po('spd',0); g.fl(4); g.po('spd',0); g.fl(4); assert g.pk('seg')//2>p and P('BAJAR AL CLUB') in visible(g),(g.pk('seg'),visible(g))
     g.btn(1,2); g.c('run 150'); g.fl(3); assert (g.pk('fmode'),g.pk('scn'),g.pk('ctuy'))==(0,d,d) and g.w('mpc')!=pc,(g.pk('fmode'),g.pk('scn'),hex(g.w('mpc'))); g.close()
 @t
 def corazones_de_uno():
     "con un jugador, una caida al agua no pinta los corazones del segundo encima de la ayuda"
-    n=ID['PUE2']; g=a_pie(n); g.fl(3); a=linea(g,y0=184); assert 'ESPACIO' in a,a
+    n=ID['PUE2']; g=a_pie(n); g.fl(3); a=linea(g,y0=184); assert P('ESPACIO') in a,a
     g.po2('nx',2*fichas()[n][12]+8); g.po('ny',140); g.po('ngr',0); g.po('vy',1); g.fl(12); assert g.pk('hp')==5,g.pk('hp'); b=linea(g,y0=184); assert a==b,(a,b); g.close()
 @t
 def charla_no_se_alarga():
@@ -317,7 +331,7 @@ def charla_no_se_alarga():
         g=en(pc=pc,scn=0,coche=0,seg=2); g.po('mn',0); n=0
         for i in range(150):
             g.fl(1); g.po('sig',0); g.po('mfue',0); g.po('spd',30)
-            if 'BECARIO' in visible(g):
+            if P('BECARIO') in visible(g):
                 n+=1
                 if toca and i%12==0: g.po(g.L['mdir'],1)       # lo que hace mfalta
         v.append(n); g.close()
@@ -331,7 +345,7 @@ def arma_que_no_se_pierde():
 def primero_el_objetivo():
     "al entrar en una pantalla se lee el objetivo, y luego la oferta de la puerta que se tiene delante"
     n=ID['CEN1']; g=a_pie(n); g.po2('nx',2*fichas()[n][4]); limpia(g); g.btn(1,2); g.c('run 60'); assert g.pk('scn')==ID['RADIO'],g.pk('scn'); vacia(g); g.po('mtmr',0); g.fl(6); a=visible(g); g.fl(30); b=visible(g)
-    assert 'BOTÓN 1' not in a and a.strip() and b.strip()=='BOTÓN 1: SALIR A LA CALLE',(a,b); g.close()
+    assert P('BOTÓN 1') not in a and a.strip() and b.strip()==P('BOTÓN 1: SALIR A LA CALLE'),(a,b); g.close()
 @t
 def ganar_cayendo():
     "si se cumple el paso a la vez que uno cae, se levanta: no se repite lo que ya estaba ganado"
@@ -386,15 +400,15 @@ def avisos_que_no_tapan():
 @t
 def en_la_pelea_no_se_habla():
     "donde espera la cuadrilla no se ofrece hablar; cuando se acaba, si"
-    n=ID['SALON']; g=a_pie(n); limpia(g); g.po2('nx',2*fichas()[n][46]); g.po('ny',148); g.po('ngr',1); limpia(g); assert 'HABLAR' in visible(g),visible(g)
-    g.po('mgl',n); limpia(g); assert 'HABLAR' not in visible(g),visible(g); g.close()
+    n=ID['SALON']; g=a_pie(n); limpia(g); g.po2('nx',2*fichas()[n][46]); g.po('ny',148); g.po('ngr',1); limpia(g); assert P('HABLAR') in visible(g),visible(g)
+    g.po('mgl',n); limpia(g); assert P('HABLAR') not in visible(g),visible(g); g.close()
 @t
 def en_el_asedio_no_hay_coche():
     "mientras hay que aguantar sin salir, el coche de esa pantalla no se ofrece ni se coge con el boton 1; al acabar, si"
     pc=pasos_de(m.O_AGUANTAR,6); F=fichas()[ID['CEN2']]; assert F[10]
-    g=en(pc=pc,**{**fotografia(6,0),'scn':ID['CEN2'],'coche':None}); g.fl(4); g.po2('nx',2*F[10]); g.po('ny',148); g.po('ngr',1); limpia(g); assert 'COCHE' not in visible(g) and 'AGUANTA' in visible(g),visible(g)
+    g=en(pc=pc,**{**fotografia(6,0),'scn':ID['CEN2'],'coche':None}); g.fl(4); g.po2('nx',2*F[10]); g.po('ny',148); g.po('ngr',1); limpia(g); assert P('COCHE') not in visible(g) and P('AGUANTA') in visible(g),visible(g)
     g.c('btn 1 1','run 10','btn 1 0','run 60'); assert g.pk('fmode')==0 and g.pk('mop')==m.O_AGUANTAR; g.close()
-    g=a_pie(ID['CEN2']); g.po2('nx',2*F[10]); limpia(g); assert 'ROBAR EL COCHE' in visible(g),visible(g); g.close()
+    g=a_pie(ID['CEN2']); g.po2('nx',2*F[10]); limpia(g); assert P('ROBAR EL COCHE') in visible(g),visible(g); g.close()
 @t
 def el_asedio_empieza_enseguida():
     "al llegar en coche sin nadie detras y elegir, la cuadrilla no se hace esperar (se quedaba 40 s sin venir): banco, mansion y azotea"
@@ -409,8 +423,8 @@ def arma_en_la_decision():
     "si el ultimo tiro deja sin cartuchos y acto seguido hay que decidir, el marcador ya no dice ESCOPETA mientras se piensa"
     from pruebas import texto
     pc=next(q[0] for k in range(guion().nm) for q in pasos(k) if q[1]==m.O_ELIGE); g=en(pc=pc,arma=2,bal=1,pis=30); g.fl(6)
-    q=lambda: texto(g,22,1,38); assert g.pk('mop')==m.O_ELIGE and 'ESCOPETA' in q(),q()
-    g.po('arm',0); g.po('bal',0); g.po('hudn',1); g.po('mlib',0x80); g.fl(6); assert 'ESCOPETA' not in q() and 'PISTOLA' in q(),q(); g.close()
+    q=lambda: texto(g,22,1,38); assert g.pk('mop')==m.O_ELIGE and P('ESCOPETA') in q(),q()
+    g.po('arm',0); g.po('bal',0); g.po('hudn',1); g.po('mlib',0x80); g.fl(6); assert P('ESCOPETA') not in q() and P('PISTOLA') in q(),q(); g.close()
 @t
 def texto_entero():
     "la linea que se ve es siempre un texto entero, nunca mitad de uno y mitad de otro: se compara cada fotograma con lo que hay para pintar"
@@ -445,8 +459,8 @@ def objetivo_a_la_vista():
     for x in (2*F[0][10],2*F[0][4]):
         if not x: continue
         [g.po(g.L['cest']+i,127) for i in range(3)]; g.fl(2)      # sin cajas por medio: vuelven solas
-        g.po2('nx',140 if abs(x-140)>40 else 60); g.fl(6); obj=visible(g); assert 'BOT' not in obj and obj.strip(),obj
-        g.po2('nx',x); g.fl(10); assert 'BOTÓN 1: ' in visible(g),visible(g); v=[]
+        g.po2('nx',140 if abs(x-140)>40 else 60); g.fl(6); obj=visible(g); assert P('BOT') not in obj and obj.strip(),obj
+        g.po2('nx',x); g.fl(10); assert P('BOTÓN 1: ') in visible(g),visible(g); v=[]
         for _ in range(260): g.fl(1); v.append(visible(g))
         assert set(v)=={v[0],obj},(set(v),obj); q=''.join('o' if u==obj else '.' for u in v); assert max(len(r) for r in q.split('o'))<=75 and q.count('.o')>=2 and v[0]!=obj,q
     g.close()
@@ -493,15 +507,20 @@ def sin_joystick():
     assert g.pk('mop')==m.O_ROBAR and g.w('nx')==x,(g.pk('mop'),x,g.w('nx')); g.c(f'hold {RIGHT:x}'); g.fl(6); g.c('hold 0'); assert g.w('nx')>x; g.close()
 def ritmo(two,tope):
     from personas import Normal
-    H={}
+    H={}; X=[]
     class K(Normal):
+        def __init__(s,*a,**k): s.cta={}; X.append(s.cta); super().__init__(*a,**k)
         def f1(s,n=1):
             if n==1 and getattr(s,'mop',0)>=m.O_IR and not s.fmode:
                 a=s.regs(); super().f1(1); b=s.regs()
-                if b[1]==a[1]+1 and not s.fmode: q=round((b[0]-a[0])/20280); H[q]=H.get(q,0)+1
+                if b[1]==a[1]+1 and not s.fmode: q=round((b[0]-a[0])/20280); s.cta[q]=s.cta.get(q,0)+1
                 return s
             return super().f1(n)
-    for sem in range(1,5): j=K(two=two,semilla=sem); j.empieza(); j.juega(lambda s: s.mhec>=7,3000); j.close()
+    def una(sem): j=K(two=two,semilla=sem); j.empieza(); j.juega(lambda s: s.mhec>=7,3000); j.close()
+    from concurrent.futures import ThreadPoolExecutor      # las cuatro a la vez: cada una lleva su emulador
+    with ThreadPoolExecutor(4) as ex: list(ex.map(una,range(1,5)))
+    for c in X:
+        for k,v in c.items(): H[k]=H.get(k,0)+v
     n=sum(v for k,v in H.items() if k<=6); mal=n-H[2]      # de 7 en adelante son cambios de pantalla
     assert n>6000 and mal<=n*tope,(round(100*mal/n,2),H)
 @t

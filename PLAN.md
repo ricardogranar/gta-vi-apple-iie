@@ -1,21 +1,33 @@
-# RETOMAR AQUÍ (27-12-2026)
+# RETOMAR AQUÍ (28-12-2026)
 
 **Objetivo del usuario:** cargar el juego por audio en su Apple IIe, jugarlo sin fallos con uno o dos jugadores, grabarlo desde el propio juego en un
-disquete, y que sea variado y divertido. Sin música nueva. No publicar ni subir nada sin que lo pida.
+disquete, y que sea variado y divertido. Tenerlo en español y en inglés para enseñarlo en redes. Sin música nueva. No publicar ni subir nada sin que lo pida.
 
 ## Un solo juego
 Todas las ramas (ciudad y misiones, carretera viva, combate, música de fondo, espacio, figuras, pruebas masivas) están unidas aquí. Mandan `src/mundo.s` (mapa),
 `src/mision.s` (motor de misiones), `src/mcoche.s` y la carretera viva (`src/motor.s`, `render` propio). Ya no existen `encargos.s`, `msimula.s` ni la historia fija.
 
 - Quince misiones y seis encargos sin fin, 33 pantallas de seis barrios (`docs/MISIONES.md`, `docs/ESCENAS.md`).
-- Música de fondo en toda la ciudad y en el coche; las cargas solo la ponen en pausa (`docs/MUSICA.md`).
+- **Dos idiomas** con el mismo código: `tools/build.sh` (español) e `IDIOMA=en tools/build.sh`. Los textos se traducen en `tools/ingles.py`; la entrega, `web/es` y `web/en`.
+- Música: una frase al llegar a cada sitio y silencio; R, en bucle; M, sin música (`docs/MUSICA.md`).
+- Créditos del principio: homenaje no oficial, basado en GTA de Rockstar, abierto y gratuito. Desde una tarjeta de bloques esperan 5 s o una tecla.
 - Memoria por turnos y almacén comprimido de 12 bloques; el reparto, los bytes libres y los tiempos de transición, en `docs/MEMORIA.md`.
-- Cinta de 16 bloques (el máximo): 1 min 32 s la rápida, 6 min 52 s la segura. `G` graba 35 pistas (el juego ocupa 20).
+- Cinta de 16 bloques (el máximo): 1 min 34 s la rápida, 6 min 59 s la segura. `G` graba 35 pistas (el juego ocupa 20).
 
 ## Antes de entregar cualquier cambio
+En los dos idiomas (las pruebas van en el de lo que haya compilado; lo más cómodo, una copia del árbol para cada uno y a la vez):
 `tools/build.sh`, `checkmem.py floppy|block`, `pruebas.py`, `pruebas_mision.py`, `pruebas_carretera.py`, `pruebas_musica_coche.py`, `test_render.py`, `sombra.py`,
 `sin_iniciar.py`, `limites.py`, `media_hora.py`, `historia.py` (sin nada, `-2`, `-t`), `bot.py block|floppy`, `duelo_motor.py`, `tempo.py`, `afina.py` y, tras
-`cinta.py web`, `probar_cinta.py rapido` y `danos`. Si se toca dibujo o bucles, `calibra.py coche` y `calibra.py pie` (`docs/MUSICA.md`).
+`release.sh`, `probar_cinta.py rapido danos entrega`. Si se toca dibujo o bucles, `calibra.py coche` y `calibra.py pie` (`docs/MUSICA.md`).
+
+## Inglés, frases de música y créditos nuevos (28-12-2026, rama `ricardogranar/ingles-y-musica`, SIN commit)
+**Hecho.** Código, textos, pruebas, audios, páginas y documentos en los dos idiomas; `web/es` y `web/en` salen de `tools/release.sh` y son lo que se ha probado, byte a byte.
+- Música: `src/musica.s` (`mfr`, `mcal`, `mbuc`, `moff`; el largo de cada frase, `FRASE` en `tools/music.py`). La portada suena entera y en bucle; ahí R cambia de canción y
+  M la quita. Jugando: una frase por sitio (al volante, una por distrito), R en bucle, R otra vez cambia de canción, M silencio. En el baile, entera; en los créditos finales, una frase.
+- Pasado en español y en inglés: todo lo de arriba, incluida la cinta sobre los archivos de `web/`; los dos discos arrancan en Apple2TS.
+- Partidas al azar: 53 h entre los dos idiomas (570 partidas), sin cuelgues ni fallos graves. Solo sale el atasco ya conocido de la misión 12 (decidir dentro del coche, abajo), en 5.
+- El vigilante de `tools/masivas` sabe ya que el silencio entre frases es legal y avisa si una frase acaba sin sonar (`SONIDO frase`; error 22 de `autoprueba.py`).
+- Sin confirmar en git ni subir: esperar a que el usuario lo pida.
 
 ## Prueba 3: ENTREGADA el 27-12-2026 (`build/prueba-3/`, no tocar)
 Es el commit `24233c3` de `/tmp/gta_p3` (copia en `build/copias/gta_p3.bundle`), igual byte a byte que lo que compila esta carpeta. Pasó todo lo de arriba, tres
@@ -34,7 +46,9 @@ trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en
 
 ## Falta
 1. Apuntar lo que cuente el usuario al seguir jugando, y confirmar lo de arriba en el Apple.
-2. Decidir dónde se aloja la página (nada publicado). En `web/` solo queda la versión nueva; los `golpe*` antiguos están en el historial de git.
+2. Probar la versión nueva en el Apple real: nadie la ha oído ni cargado allí.
+3. Antes de enseñarlo: decidir dónde se aloja la página (nada publicado; hay que quitar `noindex` de los tres `index.html`), y si el repositorio se hace público y con
+   qué licencia. Los créditos dicen «proyecto abierto» y hoy es privado y sin licencia.
 <!-- fin-retomar -->
 
 # PLAN — GTA VI adaptado a Apple IIe

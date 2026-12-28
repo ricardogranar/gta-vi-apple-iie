@@ -14,6 +14,9 @@
 ;  - Efectos: "lda #<lista / ldy #>lista / jsr efecto" (formato: MEF) o "lda #periodo / jsr beep".
 .bss
 moff: .res 1       ; 1 = el jugador ha quitado la musica (M)
+mbuc: .res 1       ; 1 = en bucle (R). 0, lo normal: al llegar a cada sitio suena una frase de su cancion y se calla
+mfr: .res 1        ; pasos de esa frase que ya han sonado
+mcal: .res 1       ; 1 = la frase ha acabado: silencio (al volante, el motor) hasta el sitio siguiente
 emis: .res 3       ; emisora de cada sitio: 0 a pie, 1 coche, 2 Malibu
 mlug: .res 1       ; sitio en el que se esta
 mnsg: .res 1       ; lo que sonaba (mns) al empezar una carga, mas 1, para seguir por la misma nota; 0 = nada guardado
@@ -117,6 +120,34 @@ mrecu: ldx mtrk       ; sigue por donde iba, si ya habia sonado
  jmp mrsig
 @r: rts
 mbem: .byte 0,8,16
+mtecla: lda kev      ; R: la cancion de este sitio, en bucle; otra vez R, otra cancion. M: silencio; otra vez M, como al principio. Sin parar el juego
+ cmp #'M'
+ beq @m
+ cmp #'R'
+ bne @r
+ stz moff
+ lda mbuc
+ bne @otra
+ inc mbuc
+ lda mtrk
+ bra @av
+@otra: ldx mlug
+ lda emis,x
+ inc
+ cmp #3
+ bcc :+
+ lda #0
+: sta emis,x
+ bra @av
+@m: stz mbuc
+ lda moff
+ eor #1
+ sta moff
+ lda mtrk
+@av: jsr muscam
+ inc rmp
+ stz mtmr
+@r: rts
 .code
 ; --- un campo de pantalla mas (50 por segundo) ---
 musfr: jsr mpart    ; la partitura avanza siempre, aunque un efecto la tape
@@ -230,6 +261,7 @@ tic: ldx #30        ; paso, caida, zumbido: un pulso corto (dos cambios, para no
  lda #11
  jmp mreloj
 mpart: lda moff
+ ora mcal
  bne @mot
  dec mcnt
  beq @paso
@@ -255,7 +287,19 @@ mpart: lda moff
  lda tfci,x
  adc #0
  sta mcnt
- jsr mtok
+ lda mbuc           ; sin bucle, la frase acaba en el primer silencio de la melodia despues de tmin pasos: es donde respira el que canta.
+ bne @buc           ; mst se queda ahi, y en el sitio siguiente suena la frase que viene detras
+ inc mfr
+ lda mfr
+ cmp tmin,x
+ bcc @buc
+ ldy mst
+ lda (mlp),y
+ dec
+ bne @buc
+ inc mcal
+ bra @call
+@buc: jsr mtok
  beq @sig           ; sigue la misma
  tay
  lda nti,y
@@ -278,7 +322,9 @@ mpart: lda moff
  lda mpau
  stz mpau           ; fin del bajo solo: otra vez la melodia
  bne @z
- inc mvue           ; fin de la vuelta: cada varias, unos compases con el bajo solo, para que no canse
+ lda mbuc
+ beq @z
+ inc mvue           ; fin de la vuelta: en bucle, cada varias, unos compases con el bajo solo, para que no canse
  lda mvue
  cmp tvue,x
  bcc @z
@@ -304,22 +350,28 @@ mtok: ldy mst        ; A = lo que toca en este paso (0 = sigue igual, 1 = silenc
 @t: tay
  rts
 ; --- radio ---
-musini: stz moff     ; partida nueva: musica puesta y la emisora de cada sitio, desde el principio
- stz mmem+MEMI
+musini: stz mmem+MEMI
  stz mmem+MEMI+8
  stz mmem+MEMI+16
  stz mvis
+ lda fval           ; si se sigue la partida de antes, el bucle y la emisora de cada sitio quedan como estaban. moff no se toca nunca: la portada
+ cmp #$A5          ; tambien tiene su M
+ beq :+
+ stz mbuc           ; nueva: una frase en cada sitio, y a cada sitio su emisora
  stz emis
  ldx #1
  stx emis+1
  inx
  stx emis+2
- lda #$FF
+: lda #$FF
  sta mtrk
 mcalla: stz efn       ; nada de efectos pendientes y callado
  stz efw
  stz mson
- lda mnsg          ; puede haber dos seguidas (salir y entrar): vale la primera
+ lda mcal
+ beq :+
+ stz mns           ; acabada la frase, lo que habia era silencio o el motor del coche, no una nota
+: lda mnsg          ; puede haber dos seguidas (salir y entrar): vale la primera
  bne :+
  lda mns
  inc
@@ -329,7 +381,9 @@ mcalla: stz efn       ; nada de efectos pendientes y callado
  rts
 RADT=60             ; fotogramas (al volante, la mitad) que se ve el letrero, y los que espera al llegar a un sitio
 RADE=64
-muslug: sta mlug     ; A = sitio: pone su emisora, que sigue por donde iba
+muslug: sta mlug     ; A = sitio: pone su emisora, que sigue por donde iba (sin bucle, con la frase siguiente)
+ stz mfr
+ stz mcal
  tax
  lda emis,x
  cmp mtrk
@@ -339,14 +393,15 @@ muslug: sta mlug     ; A = sitio: pone su emisora, que sigue por donde iba
  pla
  jsr muscam
  jsr mrecu
- stz rmt
+ lda mbuc
+ bne :+
+ stz mpau           ; se quedo a medias del bajo solo, que es cosa del bucle: la frase es de la melodia
+: stz rmt
  ldx mtrk
  lda mbit,x
  and mvis           ; el letrero, solo la primera vez que suena cada una: tapaba la orden de la mision en cada cambio
  bne mrr
- lda moff
- dec                ; con musica, $FF: espera a que se haya podido leer la mision; quitada, no sale
- and #RADT+RADE
+ lda #RADT+RADE     ; espera a que se haya podido leer la mision. Si esta quitada, dice como ponerla
  sta rmt
  rts
 muscam: sta mtrk     ; A = emisora, desde el principio
@@ -365,6 +420,8 @@ muscam: sta mtrk     ; A = emisora, desde el principio
  stz mvue
  stz mpau
  stz mns
+ stz mfr
+ stz mcal
  lda #1
  sta mcnt
  lda #RADT          ; letrero con el nombre de la emisora
@@ -376,28 +433,6 @@ mrsig: lda mnsg      ; la misma: la carga ha sido una pausa, sin perder ni un ca
  dec
  sta mns
  stz mnsg
- rts
-mtecla: lda kev      ; M quita y pone la musica; R cambia de emisora. Sin parar el juego.
- cmp #'M'
- beq @m
- cmp #'R'
- bne mrr
- stz moff
- ldx mlug
- lda emis,x
- inc
- cmp #3
- bcc :+
- lda #0
-: sta emis,x
- bra @av
-@m: lda moff
- eor #1
- sta moff
- lda mtrk
-@av: jsr muscam
- inc rmp
- stz mtmr
  rts
 radmsg: ldx rmt      ; A = linea que toca; si es la de la mision y hay letrero de la radio pendiente, el letrero
  beq @r
@@ -423,6 +458,9 @@ radmsg: ldx rmt      ; A = linea que toca; si es la de la mision y hay letrero d
  bne @r
  sec
  adc mtrk
+ ldx mbuc
+ beq @r
+ adc #3             ; C=0
 @r: rts
 ; Al volante el fotograma no va al paso de la pantalla: vfa cuenta los cambios del borrado vertical (CAMPO, MRELOJC y mcampo) y
 ; aqui se ponen al dia la partitura y los efectos. Llamar varias veces por fotograma, con la memoria principal a la vista. Destruye

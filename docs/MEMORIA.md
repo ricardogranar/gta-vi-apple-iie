@@ -8,17 +8,17 @@ final) y de `tools/sizes.py`; si no coinciden, manda lo que digan ellos.
 
 | Segmento | Dónde | Usado | Libre | Qué va ahí |
 |---|---|---:|---:|---|
-| `CODE` + `PUERTAS` | $6000-$79FF | 6508 | **148** (*) | **Núcleo**: siempre en memoria. Mandos, texto, sonido, música de fondo, almacén y el motor de misiones (`src/mision.s`) |
-| `PIE` | $7A00-$B7FF | 14307 | **1565** | Código y datos de a pie: ciudad (`src/mundo.s`), servicios, dibujo |
-| `COCHE` | $7A00-$B7FF | 15284 | **588** | Código y datos del volante |
-| `COCHELC` | $E800-$F8FF | 3689 | **663** | Más código del volante, en la tarjeta de lenguaje: se ve también con RAMRD activo |
-| `AUXPIE` + `AUXD` | aux $3900-$5FFF | 9168 | **816** | De a pie: textos y combate (`AUXPIE`, código que corre en la auxiliar) y el compositor de pantallas con sus piezas (`AUXD`, `src/escenas.s`) |
-| `AUXCOCHE` | aux $3900-$5AFF | 8455 | **249** | Lo mismo, del volante: bucle de la carretera, cielo por columnas, los seis distritos y textos. Detrás, hasta $5FFF, `guardlc` (abajo) |
-| `SPRLC` `LC` | $D000-$E7FF | 5887 | **257** | Tarjeta de lenguaje: las imágenes de a pie que miran a la derecha y lo que se ejecuta con RAMRD activo. Al volante, $D000-$D5BF es el dibujo del coche |
+| `CODE` + `PUERTAS` | $6000-$79FF | 6608 | **48** (*) | **Núcleo**: siempre en memoria. Mandos, texto, sonido, música de fondo, almacén y el motor de misiones (`src/mision.s`) |
+| `PIE` | $7A00-$B7FF | 14561 | **1359** | Código y datos de a pie: ciudad (`src/mundo.s`), servicios, dibujo |
+| `COCHE` | $7A00-$B7FF | 15378 | **542** | Código y datos del volante |
+| `COCHELC` | $E800-$F8FF | 3746 | **606** | Más código del volante, en la tarjeta de lenguaje: se ve también con RAMRD activo |
+| `AUXPIE` + `AUXD` | aux $3900-$5FFF | 9284 | **700** | De a pie: textos y combate (`AUXPIE`, código que corre en la auxiliar) y el compositor de pantallas con sus piezas (`AUXD`, `src/escenas.s`) |
+| `AUXCOCHE` | aux $3900-$5AFF | 8604 | **100** | Lo mismo, del volante: bucle de la carretera, cielo por columnas, los seis distritos y textos. Detrás, hasta $5FFF, `guardlc` (abajo) |
+| `SPRLC` `LC` | $D000-$E7FF | 6093 | **51** | Tarjeta de lenguaje: las imágenes de a pie que miran a la derecha y lo que se ejecuta con RAMRD activo. Al volante, $D000-$D5BF es el dibujo del coche |
 | `LCALTA` `VECT` | $FF00-$FFFF | 247 | **9** | El descompresor y los vectores. Residen siempre, y se ven con cualquier banco de $D000 |
 | `MUNDO1` | $0200-$03EF | 496 | **0** | Tablas y nombres de las misiones, para los dos turnos. Residen siempre |
 | `MUNDO2` | $0400-$0703 | 772 | (**) | Descompresor de textos y tablas, igual |
-| `GRABA` `GRABV` `TITLE` `TONO` | $2000-$3FFF | 5437 | **2755** | Portada con su música a dos voces, principio de partida, volver a leer la lámina y grabación en disquete. Se pierde al empezar a jugar y se trae al volver |
+| `GRABA` `GRABV` `TITLE` `TONO` | $2000-$3FFF | 5693 | **2499** | Portada con su música a dos voces, principio de partida, volver a leer la lámina y grabación en disquete. Se pierde al empezar a jugar y se trae al volver |
 | `BSS` | $1A00-$1FFF | 1258 | **278** | Variables. A cero al arrancar (`frio`) |
 | `BSSCOCHE` | $0704-$07FF | 236 | **16** | Variables del coche que se vuelven a preparar cada vez que se sube. No se ponen a cero |
 | `BSSPIE` | $BE00-$BFFF | 147 | **365** | Lo mismo, de a pie |
@@ -26,12 +26,14 @@ final) y de `tools/sizes.py`; si no coinciden, manda lo que digan ellos.
 | `ZPPIE` | $87-$CD | 71 | **48** | Página cero solo de a pie |
 | `ZPCOCHE` | $87-$BE | 56 | **63** | Página cero solo del volante |
 | $B800-$BD61 a pie | $B800 | 1378 | **158** | Dibujos del combate (trozo `COMBATE`) y sus espejos, hasta `BSSPIE` |
-| Almacén | 12 bloques y una ranura menuda | 47340 | **1812** | Los turnos, la portada, los guiones de las 33 pantallas (`GUI0`-`GUI5`, uno por distrito) y los de las misiones (`MIS0`-`MIS15`), comprimidos |
-| Sueltos de la cinta | $8000-$BFFF al cargar | 15223 | **1161** | Lámina, núcleo y tarjeta comprimidos (tope: 4 bloques) |
+| Almacén | 12 bloques y una ranura menuda | 48877 | **275** | Los turnos, la portada, los guiones de las 33 pantallas (`GUI0`-`GUI5`, uno por distrito) y los de las misiones (`MIS0`-`MIS15`), comprimidos |
+| Sueltos de la cinta | $8000-$BFFF al cargar | 15552 | **832** | Lámina, núcleo y tarjeta comprimidos (tope: 4 bloques) |
 
 (*) Hasta $79FF: si el núcleo pasa de ahí, los turnos empiezan una página más arriba y los dos pierden 256 octetos.
 (**) Lo que crezca se lo quita a `BSSCOCHE`, que está casi lleno: pasa algo a `.bss` (así se hizo con `sc_`).
 (***) Lo que crezca la común se les quita a las dos de los turnos.
+
+Son los de la versión en español, que es la que más ocupa. En inglés cambian solo los textos: `AUXPIE` 743 libres, `AUXCOCHE` 113, almacén 314.
 
 El código se comprime al 58-78 %, las tablas de la auxiliar al 55-77 %; los guiones de pantallas y misiones ya van apretados y no bajan de lo que
 miden (90-110 %). La cinta usa ya sus 16 bloques y el disquete 20 de 35 pistas.

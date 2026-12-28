@@ -9,15 +9,16 @@ Sin nada: rapido, seguro, danos y azar 60.
   danos      avisos sonoros, cortes y saltos que se arreglan repitiendo el audio, ESC, CTRL-RESET, otra maquina,
              audio de otra version, sectores desordenados, repetidos o perdidos, y grabar en disquete el juego cargado de cinta.
   azar N     N sesiones con danos al azar en varias pasadas: nunca arranca con datos malos ni se queda colgado.
-  entrega    lo que hay en web/, tal cual: los dos audios cargan y se juega; el que graba el disquete deja uno identico a gta.dsk; gta.po y
-             gta.dsk arrancan (Disk II y bloques) con la memoria sin tocar, y el tono de las cabeceras tiene margen. Lo pasa tools/release.sh.
+  entrega    lo que hay en web/es o web/en, tal cual: los dos audios cargan y se juega; el que graba el disquete deja uno identico al .dsk; el .po y
+             el .dsk arrancan (Disk II y bloques) con la memoria sin tocar, y el tono de las cabeceras tiene margen. Lo pasa tools/release.sh.
   c2t        las mismas deformaciones con el cargador de 8000 bps de c2t (build/tools/c2t) y 20 KB al azar.
 """
 import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import almacen, cinta, driver
+import almacen, cinta, driver, idioma
+from idioma import P
 R = cinta.R; HW = f'{R}/build/hw/emuhw'; LIMPIO = lambda t: '\n'.join('    ' + l.strip('|').rstrip() for l in t.split('\n') if l.strip('| -+'))
 TMP = tempfile.mkdtemp(prefix='cinta'); fallos = []; os.chdir(R); BLO = almacen.bloques()
 # (parametros de "tape" en tools/hw, exigido al rapido, exigido al seguro)
@@ -102,7 +103,7 @@ def danos(rap, seg, j):
     for t in (11, 13, 14, 16): z = y.copy(); z[T(t):T(t + .02)] = 0; d5.append(pon(f'{TMP}/d5{t}.wav', z, sr))
     def rep(n, *q):
         a = Apple(); h = [a.cinta(f, p) for f, p in q[:-1]]; t = a.pantalla(); fin = a.cinta(*q[-1]); mal = memoria(a.volcado()) if fin else None; e = a.adios()
-        nota(not any(h) and 'REPRODUCE OTRA VEZ' in t and fin and not mal and not e, f'{n}: {[l.strip("| ").strip() for l in t.split(chr(10)) if "FALTAN" in l]} y al repetir arranca={fin} memoria={mal} {e[:80]}')
+        nota(not any(h) and P('REPRODUCE OTRA VEZ') in t and fin and not mal and not e, f'{n}: {[l.strip("| ").strip() for l in t.split(chr(10)) if P("FALTAN") in l]} y al repetir arranca={fin} memoria={mal} {e[:80]}')
     def corta(n, t, orden, *arg, f=rap, dice=''):
         a = Apple(*arg); a.o(f'tape {f}\nseg {t}\n{orden}\nrun 40\ntape stop\ntype PRINT 7*6\\n\nrun 20'); s = a.pantalla(); ok = '|42 ' in s and dice in s; a.o('type LOAD\\n'); fin = a.cinta(rap) if not arg else False; mal = memoria(a.volcado()) if fin else None; a.adios()
         nota(ok and (bool(arg) or fin and not mal), f'{n} a los {t:.1f} s: vuelve a ] ({ok})' + ('' if arg else f' y otro LOAD carga ({fin})'))
@@ -110,7 +111,7 @@ def danos(rap, seg, j):
     J = [lambda: rep('dos avisos sonoros; repite limpio', (d1, ''), (rap, '')), lambda: rep('dos avisos; repite con otros danos', (d1, ''), (d2, '')), lambda: rep('salto de 3 ms; repite a 44,1 kHz', (d3, ''), (rap, 'rs=44100')),
          lambda: rep('pausa de 6 s a mitad de un sector', (d4, ''), (rap, '')), lambda: rep('dos avisos; completa con el seguro', (d1, ''), (seg, '')), lambda: rep('tres pasadas', (d1, ''), (d1, 'vol=.5'), (rap, 'inv=1'))]
     J += [lambda t=t: corta('ESC', t, 'key 1b') for t in (18.6, .5 * D, D - 3)] + [lambda t=t: corta('CTRL-RESET', t, 'reset') for t in (18.6, .5 * D, D - 3)]
-    J += [*[lambda f=f: corta('cargador leido mal por la ROM', 20, '', f=f, dice='ESCRIBE LOAD OTRA VEZ') for f in d5], lambda: corta('IIe sin ampliar', 19.5, '', '--roms', f'{TMP}/rom', dice='HACE FALTA')]
+    J += [*[lambda f=f: corta('cargador leido mal por la ROM', 20, '', f=f, dice=P('ESCRIBE LOAD OTRA VEZ')) for f in d5], lambda: corta('IIe sin ampliar', 19.5, '', '--roms', f'{TMP}/rom', dice=P('HACE FALTA'))]
     def grabar(f, p):                         # opcion G de la portada: el disquete sale igual que build/golpe.po y arranca
         a = Apple(); h = a.cinta(f, p); d = f'{TMP}/{len(p)}.po'; a.o(f'disk blank\nrun 500\nkey 47\nrun 60\nkey 47\nrun 2900\ndisk save {d}\nkey 1b\nrun 60'); a.p.stdin.close(); a.p.wait()
         ok = h and open(d, 'rb').read() == open(f'{R}/build/golpe.po', 'rb').read(); q = ok and subprocess.run([HW, d, 'floppy'], input='until 6000 2500\n', capture_output=True, text=True).stdout.startswith('hit')
@@ -135,7 +136,7 @@ def danos(rap, seg, j):
         else: v = set(g.choice(n, 3, replace=False).tolist()); s = [x for x in s if x[3] not in v]; per = 1; t = f'sin los bloques {sorted(x + 1 for x in v)}'
         cinta.wav(f, cinta.audio(cinta.RAPIDO, open(f'{R}/build/tape.bin', 'rb').read(), 3, s, cinta.sector(n, 0, 0, n, b''), [800000] * len(s)).muestras(48000), 48000)
         a = Apple(); h = a.cinta(f); t += f': arranca={h}'
-        if per: l = [x.strip('| ').strip() for x in a.pantalla().split('\n') if 'FALTAN' in x]; ok = not h and [int(x) for x in l[0].split(':')[1].split()] == sorted(x + 1 for x in v); h = a.cinta(rap); t += f' {l} y otra pasada={h}'; ok &= h
+        if per: l = [x.strip('| ').strip() for x in a.pantalla().split('\n') if P('FALTAN') in x]; ok = not h and [int(x) for x in l[0].split(':')[1].split()] == sorted(x + 1 for x in v); h = a.cinta(rap); t += f' {l} y otra pasada={h}'; ok &= h
         else: ok = h
         mal = memoria(a.volcado()) if h else None; a.adios(); os.remove(f); nota(ok and not mal, 'sectores ' + t + f' memoria={mal}')
     J += [lambda: grabar(rap, ''), lambda: grabar(seg, 'inv=1'), jugado, version] + [lambda k=k: orden(k) for k in range(8)]
@@ -178,22 +179,22 @@ def c2t(j):
         for p, ok in zip(TABLA, x.map(uno, TABLA)): print(f'  c2t 8000 bps, {p[0] or "limpio":60s} {"carga" if ok else "NO CARGA"}', flush=True)
 
 def entrega(web,j):
-    po=open(f'{web}/gta.po','rb').read(); nota(po==open(f'{R}/build/golpe.po','rb').read(),'gta.po es el juego que se acaba de construir')
+    W=idioma.WEB[idioma.IDIOMA]; po=open(f'{web}/{W["po"]}','rb').read(); nota(po==open(f'{R}/build/golpe.po','rb').read(),W['po']+' es el juego que se acaba de construir')
     def audio(n): a=Apple(); h=a.cinta(f'{web}/{n}'); mal=memoria(a.volcado()) if h else None; g=h and a.juega(); e=a.adios(); nota(h and not mal and g and not e,f'{n}: carga={h} memoria={mal} se juega={g}')
     def imagen(f,modo):
         o=subprocess.run([HW,f'{web}/{f}',modo,'--ram','rnd7'],input='until 6000 2500\ncmpmem 6000 build/nucleo.bin\ncmpmem d000 build/lcprep.bin\nrun 400\nkey 20\nrun 300\nregs\n',capture_output=True,text=True).stdout
         nota(o.startswith('hit') and o.count('IGUAL')==2 and 'dead=0' in o and int(o.split('flips=')[1].split()[0])>10,f'{f} arranca y se juega ({modo})')
-    def disquete(): p=subprocess.run([sys.executable,f'{R}/tools/hw/validar.py','d','--web',web,'-j','1'],capture_output=True,text=True); nota(p.returncode==0,'gta-grabar-disquete.wav: '+' / '.join(l[:110] for l in p.stdout.strip().split('\n')))
-    J=[lambda: audio('gta-jugar-rapido.wav'),lambda: audio('gta-jugar-seguro.wav'),lambda: imagen('gta.po','floppy'),lambda: imagen('gta.po','block'),lambda: imagen('gta.dsk','floppy'),disquete]
+    def disquete(): p=subprocess.run([sys.executable,f'{R}/tools/hw/validar.py','d','--web',web,'-j','1'],capture_output=True,text=True); nota(p.returncode==0,W['grabar']+': '+' / '.join(l[:110] for l in p.stdout.strip().split('\n')))
+    J=[lambda: audio(W['rapido']),lambda: audio(W['seguro']),lambda: imagen(W['po'],'floppy'),lambda: imagen(W['po'],'block'),lambda: imagen(W['dsk'],'floppy'),disquete]
     with ThreadPoolExecutor(j) as x: list(x.map(lambda f: f(),J))
 
 def main():
     a = sys.argv[1:]; opt = lambda k, d: (a.pop(a.index(k) + 1), a.remove(k))[0] if k in a else d
-    web = opt('--web', f'{R}/web'); j = int(opt('-j', 5)); n = int(opt('azar', 0)); a = a or ([] if n else ['rapido', 'seguro', 'danos']); n = n or (60 if len(sys.argv) < 2 or len(a) == 3 else 0)
+    web = opt('--web', f'{R}/{idioma.web()}'); j = int(opt('-j', 5)); n = int(opt('azar', 0)); a = a or ([] if n else ['rapido', 'seguro', 'danos']); n = n or (60 if len(sys.argv) < 2 or len(a) == 3 else 0)
     hw = f'{R}/tools/hw'
     if not os.path.exists(f'{R}/build/hw/apple2e_enh.rom'): subprocess.check_call([sys.executable, f'{hw}/getroms.py'])
     if not os.path.exists(HW) or os.path.getmtime(HW) < max(os.path.getmtime(f'{hw}/{x}') for x in os.listdir(hw)): subprocess.check_call(['clang', '-O2', '-w', '-o', HW, f'{hw}/emuhw.c', '-lm'])
-    rap, seg = f'{web}/gta-jugar-rapido.wav', f'{web}/gta-jugar-seguro.wav'
+    rap, seg = (f'{web}/{idioma.WEB[idioma.IDIOMA][x]}' for x in ('rapido', 'seguro'))
     descifrar(rap, cinta.RAPIDO); descifrar(seg, cinta.SEGURO)
     if 'rapido' in a: tabla(rap, 1, j)
     if 'seguro' in a: tabla(seg, 2, j)

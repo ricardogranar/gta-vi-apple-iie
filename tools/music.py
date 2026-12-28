@@ -40,6 +40,7 @@ OCTAVA=1        # el bajo suena una octava por encima de lo escrito: por debajo 
 CAMPOS=[12,8,14.75]     # 125,2 BPM, 93,9 BPM y 101,9 BPM
 VUELTAS=[2,3,8]
 PAUSA=[16,32,8]         # (en el descanso suena el bajo solo, desde ese numero de pasos antes del final)
+FRASE=[12,12,8]         # sin bucle, una frase por sitio: acaba en el primer silencio de la melodia desde ese paso (de 2,4 a 4,3 s; las calcula frases())
 CLIC=46                 # ciclos que tarda clic (src/musica.s) y que el reloj no ve
 CLICB=60                # lo mismo por cada mitad de semiperiodo del bajo, que suena una octava por encima de lo escrito
 N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
@@ -74,6 +75,17 @@ GOLPES=[('mbombo',4,700,3),('mruido',2,210,4),('mruido',1,210,1)]   # rutina, pe
 K,S,H=BOMBO,CAJA,CHARLES
 RITMO=[K,H,S,H,K,H,S,H]+[0]*8  +  [K,0,K,S,K,0,K,S]+[0,S,0,0,0,S,0,0]  +  [K,0,0,S,K,0,S,0]
 
+def frases(k):
+    "donde acaba cada frase de la cancion k y cuantos pasos suenan, igual que mpart (src/musica.s): hasta que se repite"
+    l=_toks(TRACKS[k][0]); s=0; r=[]
+    while 1:
+        n=1; i=s
+        while n<FRASE[k] or l[i]!='-':
+            i=(i+1)%len(l); n+=1
+            assert n<=2*len(l),'la melodia no tiene donde respirar'
+        if (s,i,n-1) in r: return r
+        r.append((s,i,n-1)); s=i
+
 def emit(by, out=None):
     sube=lambda x:x if x in '.-' else x[:-1]+str(int(x[-1])+OCTAVA)
     parsed=[(_toks(t[0]),[sube(x) for x in _toks(t[1])]) for t in TRACKS]
@@ -89,7 +101,7 @@ def emit(by, out=None):
     assert all(1<x<255 for x in u); u=[round(x*256) for x in u]
     by('nti',[x>>8 for x in u]); by('ntf',[x&255 for x in u])
     by('tfci',[int(f) for *_,f in [(0,x) for x in CAMPOS]]); by('tfcf',[round(f%1*256) for f in CAMPOS])
-    by('tvue',VUELTAS); by('tini',[len(p[0])-k for p,k in zip(parsed,PAUSA)])
+    by('tvue',VUELTAS); by('tmin',FRASE); by('tini',[len(p[0])-k for p,k in zip(parsed,PAUSA)])
     by('flen',[len(l) for l,_ in parsed]); out.write(f'NMEL={mel}\n'+''.join(f'fl{v}{c}: .byte '+','.join(f'{d}m{n}{i}' for i in range(len(parsed)))+'\n' for v,n in (('m','lead'),('b','bass')) for c,d in (('l','<'),('h','>'))))
     out.write('.segment "TONO"\n')           # estas tablas no pueden cruzar pagina: costaria un ciclo
     def tab(name,b,sitio=0):

@@ -9,6 +9,7 @@ import sys,os,json,random,copy
 AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.dirname(AQUI); sys.path.insert(0,AQUI)
 sys.modules.setdefault('mundo',sys.modules[__name__])   # guion.py importa este mismo modulo
 import font
+from idioma import T,INGLES
 # ---------------------------------------------------------------- mapa (docs/DISENO.md)
 IDS='CEN1 CEN2 CEN3 CEN4 CEN5 CEN6 RADIO PLA1 PLA2 PLA3 PLA4 CLUB DESP PUE1 PUE2 PUE3 NAVE BARCO HAB1 HAB2 HAB3 HAB4 ARMAS AER1 AER2 PAN1 PAN2 FAR1 FAR2 FAR3 FAR4 YATE SALON'.split()
 CALLES=['CEN4 CEN1 CEN2 CEN3 CEN6','PLA1 PLA2 PLA3 PLA4','PUE1 PUE2 PUE3','HAB1 HAB2 HAB3 HAB4','AER1 AER2','PAN1 PAN2','FAR1 FAR2 FAR3 FAR4']
@@ -55,9 +56,10 @@ FALLO=['¡HAS CAÍDO! HOSPITAL -$300','¡DETENIDO! MULTA -$500','¡TARDE! OTRA V
 PISTAS=['SAL','BAJA','SUBE','PUERTA','COCHE','< COCHE','COCHE >','¡FRENA!','KM','¡FRENA!','¡CORRE!']
 TIPOS=['UN DEPORTIVO','UN TAXI','UNA FURGONETA','UNA PATRULLA','UN COCHE']
 AVISOS=['¡MISIÓN CUMPLIDA! +$','NO TE LLEGA EL DINERO','AÚN NO','FRENA Y PULSA BOTÓN 1','YA TIENES TODA LA VIDA']
+NOMBRE={q:T(t) for q,t in NOMBRE.items()}; OBJ={q:T(t) for q,t in OBJ.items()}; TIENDA=[(c,q,T(t)) for c,q,t in TIENDA]; FALLO,PISTAS,TIPOS,AVISOS=([T(t) for t in l] for l in (FALLO,PISTAS,TIPOS,AVISOS))
 class Mal(Exception): pass
 class Paso:
-    def __init__(s,op,args=(),texto=None,t=None,punto=False): s.op=op; s.args=list(args); s.texto=texto; s.t=t; s.punto=punto; s.salto=None
+    def __init__(s,op,args=(),texto=None,t=None,punto=False): s.op=op; s.args=list(args); s.texto=T(texto) if texto else texto; s.t=t; s.punto=punto; s.salto=None
 class Etiqueta: pass
 class Mision:
     def __init__(s,titulo,dif,situacion,giro,decision,pasos,quien=''): s.titulo=titulo; s.dif=dif; s.situacion=situacion; s.giro=giro; s.decision=decision; s.quien=quien; s.pasos=[titulo_(titulo)]+llano(pasos)
@@ -547,7 +549,7 @@ def comprueba(b,M=None):
                 else: m.scn=next(q for q in range(33) if b.orden[q]==b.orden[m.scn]+(-1 if '<' in p else 1))
             exige(v<=1,'dos viajes en coche de',IDS[o],'a',IDS[d]); peor=max(peor,k)
     # --- los textos ---
-    for q in IDS: exige(NOMBRE[q].split()[0] in ('A','AL'),'el nombre va detras de "VE":',NOMBRE[q])
+    for q in IDS: exige(INGLES or NOMBRE[q].split()[0] in ('A','AL'),'el nombre va detras de "VE":',NOMBRE[q])
     def ancho(t,l,tipo=4): 
         w=len(t)-('_' in t)-('#' in t)-('*' in t); return w+(len(NOMBRE[IDS[l]]) if l is not None and l<33 else max(map(len,NOMBRE.values())))*('_' in t)+2*('#' in t)+len(TIPOS[tipo])*('*' in t)
     vistas=set(); casa={}

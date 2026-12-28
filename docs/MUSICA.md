@@ -1,16 +1,23 @@
 # Música de fondo, efectos y portada
 
-La música suena mientras se juega, sin parar nada: no hay interrupciones ni tarjeta de sonido, solo el altavoz de un bit. Todo está en
+La música suena mientras se juega, sin parar nada, y por defecto a trozos: una frase al llegar a cada sitio y luego silencio. No hay interrupciones ni tarjeta de sonido, solo el altavoz de un bit. Todo está en
 `src/musica.s`; la portada tiene su propio motor, exacto al ciclo, en `src/portada_musica.s`.
 
 ## Qué hace el jugador
 
-- **M** quita y pone la música, a pie o al volante. **R** cambia de emisora. Ninguna de las dos para el juego y ningún botón la corta.
+- **Sin tocar nada**, al llegar a cada sitio (otra pantalla, un interior, el coche, otro barrio al volante, volver tras una caída o una detención) suena una frase de su canción, de 2,4 a 4,3 s, y se calla. En el sitio
+  siguiente suena la frase que viene detrás, así que la canción se va oyendo entera a lo largo de la partida.
+- **R** pone en bucle la canción del sitio, desde el principio, y el bucle sigue al cambiar de sitio. Otra vez **R**, la canción siguiente, también en bucle.
+- **M** la quita. Otra vez **M**, y vuelve a sonar una frase en cada sitio (el bucle se ha quitado). R también la pone si estaba quitada.
+- Valen a pie, al volante, en la armería y en los créditos del final. El baile del club suena siempre en bucle, porque las flechas van con el compás, y M lo deja
+  con el bombo solo. En la pausa no hay música. Al volver a la portada y seguir la partida, el bucle y el silencio siguen como estaban.
+- Ninguna tecla para el juego y ningún botón corta la música.
 - Cada sitio recuerda su emisora: la calle y los interiores (Flower), el coche (Amanece) y el club (EOO).
 - El letrero con el nombre de la emisora sale en la línea de texto unos segundos: al pulsar M o R, y la primera vez que suena cada una en la partida
   (antes salía en cada cambio de calle a coche y tapaba la orden de la misión). Si lo pide el jugador con M o R sale enseguida, también delante de una puerta,
   de un coche o en una parada; si sale solo, espera a que no haya oferta. Los avisos y las charlas de la misión van siempre antes.
-- Al volante y con la música quitada se oye el motor.
+- Al volante, con la música quitada o con la frase acabada, se oye el motor.
+- En la portada la canción suena entera y en bucle; R pone otra y M la quita. Si se empieza a jugar con la música quitada, sigue quitada.
 
 ## Cómo funciona
 
@@ -23,6 +30,9 @@ La música suena mientras se juega, sin parar nada: no hay interrupciones ni tar
   altavoz. `mcalla` apunta en `mnsg` lo que sonaba y, si al acabar el sitio tiene la misma emisora, `muslug` sigue con la misma nota por donde iba, sin perder
   ni un campo de la partitura (prueba `musica_en_los_cambios`). Entre la calle, el coche y el club cambia la emisora, y cada una recuerda por dónde iba
   (`mmem`, `mguar`, `mrecu`; prueba `cada_emisora_sigue`): al bajar del coche sigue la de la calle, no empieza otra vez.
+- **La frase** (`mbuc`=0): `mfr` cuenta los pasos que han sonado y, pasados los de `tmin` (`FRASE` en `tools/music.py`), `mpart` se para en el primer silencio
+  de la melodía, que es donde respira el que canta: `mcal`=1 y silencio, o el motor. `mst` se queda ahí para la frase siguiente. `frases(k)`, en
+  `tools/music.py`, calcula dónde cae cada corte y cuánto dura; la prueba `musica_una_frase` lo compara con lo que suena de verdad. Al volante, `viaducto.s` pone `mfr` y `mcal` a cero al entrar en otro barrio.
 - Hay **una sola cola de sonidos**. Un efecto sustituye a la nota mientras dura y la partitura sigue contando por debajo: no se pierde el compás.
 
 ## Interfaz
@@ -140,4 +150,5 @@ El reloj cuesta entre un 15 y un 20 % del dibujo a pie. Lo peor medido: dos juga
 `src/portada_musica.s` hace dos voces a la vez: dos trenes de pulsos sin repartir el altavoz, con todos los caminos del código igualados al ciclo. El
 bucle (segmento `TONO`) empieza en página y lleva `MEN` donde un salto no debe cruzarla: **no se le puede añadir nada dentro**. Se trae con la portada
 y sus variables viven en `ZPTIT`, que se solapan con las de los turnos: `playtitle` pone a punto las que hacen falta. Las teclas las atiende `tkey`
-(`src/foot.s`), que sí puede tardar: en ese momento la música espera.
+(`src/foot.s`), que sí puede tardar: en ese momento la música espera. Con la música quitada, en lugar de `playtrack` corre `callada`, que solo mira botones y
+teclas.

@@ -137,8 +137,26 @@ muestra: bit $C083
  lda $C052
  lda $C055
  lda $C057
+ jsr credito
  bit $C082          ; ROM visible (la necesita el firmware de la tarjeta de disco)
  rts
+.segment "LC"
+; los creditos y el aviso legal, el tiempo de leerlos: 5 s o hasta que se pulse una tecla. Del Disk II no hace falta esperar ($0800 a 0): tarda 14 en
+; cargar lo demas, y por cinta, 27; una tarjeta de bloques los quitaba al segundo
+credito: lda $0800
+ beq @r
+ lda #7
+@w: bit $C000
+ bmi @r
+ dex
+ bne @w
+ dey
+ bne @w
+ dec
+ bne @w
+@r: sta $C010
+ rts
+.code
 .segment "PUERTAS"
 ; A = escena
 footenter: pha

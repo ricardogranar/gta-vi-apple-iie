@@ -7,10 +7,11 @@ Uso: validar.py [a b c d e] [--web DIR] [--bin FICHERO] [--dsk FICHERO] [--entra
 import argparse, concurrent.futures as cf, os, re, subprocess, sys, tempfile, wave
 from alargar import cabeceras
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(D, '..', '..')); HW = os.path.join(R, 'build', 'hw')
+sys.path.insert(1, os.path.join(R, 'tools')); import idioma; W = idioma.WEB[idioma.IDIOMA]
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument('pruebas', nargs='*', default=list('abcde')); ap.add_argument('--web', default=os.path.join(R, 'web')); ap.add_argument('--bin', default=os.path.join(R, 'build', 'nucleo.bin'))
+ap.add_argument('pruebas', nargs='*', default=list('abcde')); ap.add_argument('--web', default=os.path.join(R, idioma.web())); ap.add_argument('--bin', default=os.path.join(R, 'build', 'nucleo.bin'))
 ap.add_argument('--dsk'); ap.add_argument('--entrada', default='6000', help='direccion a la que salta el cargador'); ap.add_argument('--carga', default='6000', help='direccion en la que debe estar --bin en ese momento'); ap.add_argument('-j', type=int, default=4); ap.add_argument('--solo', help='en e, solo los audios cuyo nombre contenga este texto')
-a = ap.parse_args(); a.dsk = a.dsk or os.path.join(a.web, 'gta.dsk'); T = tempfile.mkdtemp(prefix='hwval-'); C2T = os.path.join(R, 'build', 'tools')
+a = ap.parse_args(); a.dsk = a.dsk or os.path.join(a.web, W['dsk']); T = tempfile.mkdtemp(prefix='hwval-'); C2T = os.path.join(R, 'build', 'tools')
 FU = [os.path.join(D, f) for f in ('emuhw.c', 'cpu65c02.h', 'disk2.h', 'tape.h')]; EXE = os.path.join(HW, 'emuhw')
 if not os.path.exists(os.path.join(HW, 'disk2_p5a.rom')): subprocess.run([sys.executable, os.path.join(D, 'getroms.py')], check=True)
 if not os.path.exists(EXE) or os.path.getmtime(EXE) < max(map(os.path.getmtime, FU)): subprocess.run(['clang', '-O2', '-w', '-o', EXE, FU[0], '-lm'], check=True)
@@ -39,7 +40,7 @@ def margen_cabeceras(wav, k):
     t = [float(x) for x in re.findall(r'cinta ([\d.]+)', emu(INI + f'type LOAD\\n\nrun 25\ntape {wav}\n' + 'until C5D9 1500\ntape pos\ncyc 9\n' * k))]
     return [round((b / w.getframerate() - x) * 1000) for (a, b), x in zip(H, t)]
 
-SEG, RAP, GRA = (os.path.join(a.web, f'gta-{n}.wav') for n in ('jugar-seguro', 'jugar-rapido', 'grabar-disquete'))
+SEG, RAP, GRA = (os.path.join(a.web, W[n]) for n in ('seguro', 'rapido', 'grabar'))
 def control():  # 20 KB comprimibles: HOME, imprime PRUEBA OK y se para; el resto son datos del juego
     c = bytes([0x20,0x58,0xFC,0xA2,0,0xBD,0x12,0x20,0xF0,6,0x20,0xED,0xFD,0xE8,0xD0,0xF5,0x80,0xFE]) + bytes(ord(x) | 128 for x in 'PRUEBA OK') + b'\0'
     g = open(a.bin, 'rb').read()[:9000]; b = (c + g + bytes(20480))[:20480]; open(f'{T}/prueba', 'wb').write(b)
@@ -55,7 +56,7 @@ if 'b' in a.pruebas:
     m = margen_cabeceras(SEG, 2); di(min(m) > 300, 'b) margen de las cabeceras de 770 Hz', f'{m} ms (peor caso si < 300: alarga el tono con alargar.py)')
 if 'c' in a.pruebas:
     ok, s = carga(RAP, a.bin, dir_=a.entrada, en=a.carga, extra='lax 1\nrun 700\ntextscreen\n')
-    di(ok, 'c) LOAD gta-jugar-rapido.wav', re.search('(IGUAL|DISTINTO).*', s).group(0) + ' | pantalla: ' + ' / '.join(pantalla(s)))
+    di(ok, 'c) LOAD ' + W['rapido'], re.search('(IGUAL|DISTINTO).*', s).group(0) + ' | pantalla: ' + ' / '.join(pantalla(s)))
     p = control()
     for n in ('c2t', '96h'): ok, s = carga(f'{T}/prueba-{n}.wav', p, extra='run 20\ntextscreen\n'); di(ok and 'PRUEBA OK' in s, f'c) control de 20 KB comprimido con {n}', re.search('IGUAL.*|DISTINTO.*', s).group(0))
 if 'd' in a.pruebas:

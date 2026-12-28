@@ -23,7 +23,7 @@ def foto(g,pc,k=None,scn=0,hora=2,cash=500,marcas=0,ronda=0,sig=0,arma=0,bal=0,p
     assert len(e)==g.L['fval']-g.L['estado'] and len(z)==g.L['mop']-g.L['fotoz'],'ha cambiado el estado que se guarda (src/mision.s)'
     for i,v in enumerate(e): g.po(g.L['fotoa']+i,v)
     for i,v in enumerate(z): g.po(g.L['fotoz']+i,v)
-    g.po('fval',0xA5)
+    [g.po(g.L['emis']+i,i) for i in range(3)]; g.po('fval',0xA5)      # (las emisoras, como al empezar: musini las respeta si hay partida)
 def arranca(g,two=False,jason=False,tecla=False):
     if two: g.c('key 32','run 30')
     if jason: g.c('key 15','run 30')
@@ -51,12 +51,13 @@ def guardia(g,x,modo=1,mira=1,descanso=0,**v):    # pone un guardia entero en x
     for n,k in dict(dict(gy=148,gdir=mira,gmode=modo,gst=0,ghp=2,gcad=descanso,gcl=0,gli=0,gld=140,grf=0,gve=0,gtr=0,gon=1),**v).items(): g.po(n,k)
     g.po2('gx',x)
 def situacion(q):
-    "una de las de medir la musica: calle|club|puerto|playa[_2][_guardia][_corre...], coche[_eN][_...] (N, la emisora)"
+    "una de las de medir la musica, que va en bucle: calle|club|puerto|playa[_2][_guardia][_corre...], coche[_eN][_...] (N, la emisora)"
     p=q.split('_'); two='2' in p
     if p[0]!='coche':
-        g=a_pie(m.IDS.index(SITIOS[p[0]]),two=two); g.po('nx',80); g.po('nx2',120); 'guardia' in p and guardia(g,200,descanso=99); g.fl(2); return g
+        g=a_pie(m.IDS.index(SITIOS[p[0]]),two=two); g.po('nx',80); g.po('nx2',120); 'guardia' in p and guardia(g,200,descanso=99); g.fl(2); g.tap(ord('R')); return g
     e=[int(x[1]) for x in p if len(x)==2 and x[0]=='e']
     g=alvolante(4 if 'viaducto' in p else 0,two=two)
+    g.tap(ord('R'))
     while e and g.pk('mtrk')!=e[0]: g.tap(ord('R'))
     return g
 def vacia(g): g.po('gon',0); g.po(g.L['g2blk']+g.L['gon']-g.L['gblk'],0); g.po('grsp',255)

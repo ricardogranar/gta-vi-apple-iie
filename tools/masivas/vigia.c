@@ -51,7 +51,7 @@ static int en=-1,en_ret; static u8 en_S; static u64 en_c; static u32 nesperas,nf
 static u64 rin,rck; static u32 rn_(u64*s){ *s=*s*6364136223846793005ULL+1442695040888963407ULL; u32 x=(u32)(((*s>>18)^*s)>>27); u32 r=*s>>59; return (x>>r)|(x<<((32-r)&31)); }
 static int R(int n){ return n<=0?0:rn_(&rin)%n; } static int Rk(int n){ return n<=0?0:rn_(&rck)%n; } static int RR(int a,int b){ return a+R(b-a+1); }
 static int a_frio,a_start,a_newgame,a_fmain,a_main,a_pturn,a_cocheen,a_swap,a_frest,a_rest,a_hudpie,a_hudline,a_spd,a_turb,a_trozo,a_setup,a_title,a_portada,a_mdib,a_espini,a_fent,a_dinit;
-static int v_turno,v_pi,v_pg,v_scn,v_np,v_oimg,v_cpend,v_mbuf,v_fontd,v_lpp,v_curm,v_sfx,v_act,v_hudn,v_ev,v_mhud,v_busted,v_chg,v_dwn,v_fmode,v_lastsp,v_lastnit,v_mclk,v_moff,v_pte,v_mpc,v_mhec,v_act,v_b0,v_btnp,v_mop,v_mt,v_wb0,v_hp,v_nx,v_ny,v_ngr;
+static int v_turno,v_pi,v_pg,v_scn,v_np,v_oimg,v_cpend,v_mbuf,v_fontd,v_lpp,v_curm,v_sfx,v_act,v_hudn,v_ev,v_mhud,v_busted,v_chg,v_dwn,v_fmode,v_lastsp,v_lastnit,v_mclk,v_moff,v_mcal,v_pte,v_mpc,v_mhec,v_act,v_b0,v_btnp,v_mop,v_mt,v_wb0,v_hp,v_nx,v_ny,v_ngr;
 static int a_h22i=-1,a_h22=-1,v_mcnt=-1,v_mst=-1,v_mtrk=-1; static int v_gon,v_gon2=-1,v_ord=-1,n_obj=7,e_wbf=0x194,z_lib=0x94,e_base=0x7B00;
 static inline int M(int a){ return a<0?0:ram[0][a]; } static inline int M2(int a){ return a<0?0:ram[0][a]|ram[0][a+1]<<8; }
 static const char*cerca(int f,int m){ static char b[4][80]; static int k; char*q=b[k=(k+1)&3]; int s=sg[m][f],best=-1; for(int i=0;i<nlab;i++) if(lab[i].f<=f&&(lab[i].f>>16)==(f>>16)&&(s?lab[i].seg==s:0)&&(best<0||lab[i].f>=lab[best].f)) best=i;
@@ -185,8 +185,11 @@ static void bucle(int dr){ int cal=armado; coche=dr; vueltas[dr]++; en=-1;
   if(cal) for(int i=0;i<nvar;i++){ Var*v=var+i; char w=v->when; int dos=v_np>=0&&M(v_np); if((w=='f'&&dr)||(w=='d'&&!dr)||(w=='2'&&(dr||!dos))) continue; if((w=='g'||w=='h')&&(dr||!M(w=='g'?v_gon:v_gon2))) continue; for(int k=0;k<v->cnt;k++){ long x=v->w==2?M2(v->a+k*2):M(v->a+k); if(v->sg) x=v->w==2?(int16_t)x:(int8_t)x; if(x<v->lo||x>v->hi){ char q[60]; sprintf(q,"%s%s",v->n,dr?" coche":" pie"); fail(0,"RANGO",q,"%s[%d]=%ld fuera de %ld..%ld",v->n,k,x,v->lo,v->hi); } } }
   if(dead) return;
   if(v_sfx>=0){ if(M(v_sfx)!=vsfx||!M(v_sfx)){ vsfx=M(v_sfx); tsfx=cyc; } else if(!dr&&cyc-tsfx>SEC(5)){ fail(0,"SONIDO","pie","sfx=%d no avanza desde hace 5 s",vsfx); tsfx=cyc; } }
-  if(v_mclk>=0&&v_moff>=0&&!M(v_moff)&&cyc-tclick>SEC(8)){ fail(0,"SONIDO","musica","8 s de juego sin mover el altavoz con la musica puesta"); tclick=cyc; }
-  if(v_mcnt>=0&&v_mst>=0&&v_moff>=0){ static u64 tpar; static int vpar=-1; int h=M(v_mcnt)|M(v_mst)<<8|M(v_mtrk)<<16; if(!cal||h!=vpar||M(v_moff)){ vpar=h; tpar=cyc; } else if(cyc-tpar>SEC(2)){ fail(0,"SONIDO","partitura","la partitura no avanza desde hace 2 s: emisora %d, paso %d, faltan %d campos",M(v_mtrk),M(v_mst),M(v_mcnt)); tpar=cyc; } }
+  if(v_mclk>=0&&v_moff>=0){ static u64 tcal,ccal; static int viva; if(M(v_moff)||(v_mcal>=0&&M(v_mcal))){   // callada a proposito: los 8 s cuentan desde que tiene que volver a sonar
+      if(cal&&viva&&!M(v_moff)&&tcal&&cyc-tcal>SEC(3)/2&&ncl-ccal<150) fail(0,"SONIDO","frase","la frase ha acabado y en %.1f s solo ha movido el altavoz %d veces",(cyc-tcal)/HZ,(int)(ncl-ccal));   // (los pasos tambien suenan: unas pocas)
+      tcal=cyc; ccal=ncl; viva=0; }   // (viva: la hemos visto sonar; si no, el rato sin musica ha sido una pausa o una tienda)
+    else if(viva=1,cyc-tclick>SEC(8)&&cyc-tcal>SEC(8)){ fail(0,"SONIDO","musica","8 s de juego sin mover el altavoz con la musica puesta"); tclick=cyc; } }
+  if(v_mcnt>=0&&v_mst>=0&&v_moff>=0){ static u64 tpar; static int vpar=-1; int h=M(v_mcnt)|M(v_mst)<<8|M(v_mtrk)<<16; if(!cal||h!=vpar||M(v_moff)||(v_mcal>=0&&M(v_mcal))){ vpar=h; tpar=cyc; } else if(cyc-tpar>SEC(2)){ fail(0,"SONIDO","partitura","la partitura no avanza desde hace 2 s: emisora %d, paso %d, faltan %d campos",M(v_mtrk),M(v_mst),M(v_mcnt)); tpar=cyc; } }
   if(!cal){ smar=slin=0; mbt=0; return; }
   if(O.marcador>0&&!marno&&(smar||Rk((int)O.marcador)==0)) marcador(dr); if(O.linea>0) lin(dr); if(prox>cyc+CAMPO) prox=cyc; }
 static void cambia(int n){ fase=n; ponmodo(); tfase=cyc; armado=0; cmpf=0; tlast=0; tflip=cyc; lflips=flips; en=-1; }
@@ -268,7 +271,7 @@ static void leemapa(const char*fn){ FILE*f=fopen(fn,"r"); if(!f){perror(fn);exit
   a_hudline=L("hudline"); a_spd=L("speedo"); a_turb=L("turbohud"); a_h22i=L("hud22i"); a_h22=L("hud22"); a_setup=L("setup"); a_espini=L("espini"); a_fent=Ls("footenter"); AL(a_dinit,"driveinit")      // (el retrovisor, si lo hay, tampoco esta pintado tras setup)
   a_ahu=L("ahuecos"); a_ahue=L("ahue"); for(int i=1;i<nseg;i++){ if(!strcmp(seg[i].n,"AUXD")) s_auxd=i; if(!strcmp(seg[i].n,"SPRLC")) s_sprlc=i; }
 #define VV(n) v_##n=L(#n);
-  VV(turno) VV(pi) VV(pg) VV(scn) VV(np) VV(oimg) VV(cpend) VV(mbuf) VV(fontd) VV(lpp) VV(curm) VV(sfx) VV(act) VV(hudn) VV(ev) VV(mhud) VV(busted) VV(chg) VV(dwn) VV(fmode) VV(lastsp) VV(lastnit) VV(mclk) VV(moff) VV(pte) VV(mpc) VV(mhec) VV(b0) VV(mop) VV(mt) VV(hp) VV(nx) VV(ny) VV(ngr)
+  VV(turno) VV(pi) VV(pg) VV(scn) VV(np) VV(oimg) VV(cpend) VV(mbuf) VV(fontd) VV(lpp) VV(curm) VV(sfx) VV(act) VV(hudn) VV(ev) VV(mhud) VV(busted) VV(chg) VV(dwn) VV(fmode) VV(lastsp) VV(lastnit) VV(mclk) VV(moff) VV(mcal) VV(pte) VV(mpc) VV(mhec) VV(b0) VV(mop) VV(mt) VV(hp) VV(nx) VV(ny) VV(ngr)
   VV(ord) VV(gon) VV(mcnt) VV(mst) VV(mtrk) if(v_oimg<0) v_oimg=L("rbuf2"); if(a_frio<0||a_swap<0||a_fmain<0||v_turno<0||v_oimg<0){ fprintf(stderr,"faltan etiquetas en el mapa\n"); exit(1); } a_frio=a_frio; }
 static void relleno(int p,int s){ u64 g=s*0x9E3779B97F4A7C15ULL+77; for(int b=0;b<2;b++) for(int i=0;i<0x11000;i++){ u8 v=p==0?(i*7)^(i>>8)^(b*0xFF):p==1?0:p==2?0xFF:p==3?((i&2)?0xFF:0):p==4?((i>>7)&1?0xFF:0):rn_(&g); if(i<0x10000) ram[b][i]=v; else lcb1[b][i&0xFFF]=v; } }
 static void vig_ini(void){ relp=O.relleno>=0?(int)O.relleno:R(6); rels=curseed; relleno(relp,rels); }

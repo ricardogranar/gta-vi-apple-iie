@@ -20,11 +20,16 @@ def disco(f,jugado=False):   # en que difiere un disquete grabado con G de build
         d=[i for i in d if i not in ok and not p<=i<p+8192]
     return d
 class G:
-    def __init__(s,mode='block',img='build/golpe.po',emu=None,lbl='build/main.lbl',args=()):
+    def __init__(s,mode='block',img='build/golpe.po',emu=None,lbl='build/main.lbl',args=(),creditos=False):
         s.L={n:int(a,16) for a,n in re.findall(r'al ([0-9A-F]{6}) \.(\w+)',open(lbl).read())}
         q=s.L["p2blk"]; s.L.update(hp2=q+13,arm2=q+14,bal2=q+15,pis2=q+16,cad2=q+17,inv2=q+18,bfl2=q+19,nx2=q,ny2=q+2,vy2=q+3,face2=q+4,hero2=q+5,ngr2=q+6,nfr2=q+7,btnp2=q+9,b0p2=q+11,dwn2=q+12)
         if 'g2blk' in s.L: s.L.update({'g2'+n[1:]:s.L['g2blk']+s.L[n]-s.L['gblk'] for n in ('gx','gy','gdir','gon','gmode','gfr','gst','ghp','gcad','gcl','gli','gld','grf','gve','gtr')})   # el otro enemigo
         s.p=subprocess.Popen([emu or os.environ.get('EMU','build/emu'),img,mode,*args],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        if creditos or mode!='block' or 'credito' not in s.L: return
+        if 'hw' in os.path.basename(s.p.args[0]):      # con la ROM de verdad la tecla hay que darla despues de encender: la borra al arrancar
+            s.c(f'until {s.L["credito"]:x} 600')
+            while not s.rd().startswith(('hit','timeout')): pass
+        s.c('key 20')      # los creditos del principio no esperan sus 5 s (credito, en turnos.s)
     def c(s,*a):
         for x in a: s.p.stdin.write(x+'\n')
         s.p.stdin.flush()

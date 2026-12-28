@@ -14,6 +14,7 @@
 .setcpu "65C02"
 .include "nblk.inc"
 .include "cinta.inc"       ; IDEN: residuo del CRC, distinto en cada version del juego (tools/cinta.py)
+.include "idioma.inc"
 NBLK=NALM+NRES
 NBAR=NBLK
 .include "barra.inc"
@@ -92,7 +93,12 @@ ini: cld
  cpx #vid-@t
  bne :-
  jmp $E003         ; a BASIC, sin haber tocado nada mas
-@t: .byte 13,"ERROR DE CARGA. ESCRIBE LOAD OTRA VEZ."
+@t:
+.if INGLES
+ .byte 13,"LOADING ERROR. TYPE LOAD AGAIN."
+.else
+ .byte 13,"ERROR DE CARGA. ESCRIBE LOAD OTRA VEZ."
+.endif
 vid: sei
  sta $C000         ; sin 80STORE ni 80 columnas
  sta $C00C
@@ -148,7 +154,11 @@ maq: lda $FBB3     ; IIe Enhanced (65C02)
  bne @no
  jmp ok
 @no: jsr pr
+.if INGLES
+ .byte "THIS GAME NEEDS AN APPLE IIE ENHANCED",13,"WITH 128 KB OF MEMORY.",0
+.else
  .byte "HACE FALTA UN APPLE IIE ENHANCED",13,"CON 128 KB DE MEMORIA.",0
+.endif
  jmp $E003
 ; ---- 65C02 ----
 .include "unp.inc"
@@ -199,7 +209,11 @@ ok: ldx #$FF
  lda #NBLK
  sta falta
  jsr pr
+.if INGLES
+ .byte "VICE CITY - RICARDOSTUDIO.COM",13,13,"LOADING. DO NOT STOP THE AUDIO.",13,"ESC: QUIT",13,13,0
+.else
  .byte "VICE CITY - RICARDOSTUDIO.COM",13,13,"CARGANDO. NO PARES EL AUDIO.",13,"ESC: SALIR",13,13,0
+.endif
 ; ---- busca el tono de espera; X = periodos de tono que faltan para darlo por bueno ----
 caza: ldx #4
 @p: jsr per
@@ -480,7 +494,11 @@ fin: lda avis
  lda $C054
  jsr $FC58
  jsr pr
+.if INGLES
+ .byte "MISSING PARTS:",0
+.else
  .byte "FALTAN PARTES:",0
+.endif
  ldx #0
 @l: inx
  lda hecho-1,x
@@ -500,8 +518,13 @@ fin: lda avis
 @s: cpx #NBLK
  bcc @l
  jsr pr
+.if INGLES
+ .byte 13,13,"PLAY THE AUDIO AGAIN FROM THE START.",13,"NO NEED TO TYPE LOAD.",13,13
+ .byte "IF IT KEEPS FAILING, TURN UP THE VOLUME",13,"OR USE THE SAFE AUDIO.",13,13,0
+.else
  .byte 13,13,"REPRODUCE OTRA VEZ EL AUDIO DESDE EL",13,"PRINCIPIO, SIN ESCRIBIR LOAD.",13,13
  .byte "SI NO MEJORA, SUBE EL VOLUMEN O USA",13,"EL AUDIO SEGURO.",13,13,0
+.endif
  jmp caza
 cero: stz cnt
  stz cnt+1

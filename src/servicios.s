@@ -216,6 +216,7 @@ armeria: lda #6
  jsr hudoff
 @l: jsr sespera
  jsr mandos
+ jsr mtecla          ; M y R, tambien aqui
  lda kev
  cmp #$1B
  beq @fin
@@ -314,6 +315,10 @@ habla: ldx #4
 ; --- baile: 16 flechas que cruzan hacia la marca, al compas de lo que suena. Cada tres aciertos te buscan una barra menos ---
 ; Cada golpe dura 12 fotogramas con Flower y Amanece (479 ms) y 14,75 con EOO (589 ms); la musica empieza de nuevo tres golpes antes.
 baile: jsr mcalla
+ lda mbuc             ; se baila con la cancion entera, en bucle; al acabar, como estuviera
+ pha
+ lda #1
+ sta mbuc
  stz bpe
  lda mtrk
  jsr muscam
@@ -370,7 +375,11 @@ baile: jsr mcalla
  lda kev
  cmp #$1B
  jeq @fin
- ldx bpa
+ cmp #'M'             ; se baila igual, con el bombo solo. Aqui solo la quita: al volver a ponerla no iria al paso de las flechas. R no hace falta
+ bne :+
+ lda #1
+ sta moff
+: ldx bpa
  cpx #NPAS
  bcs @bai             ; ya no quedan: solo el ultimo salto
  txa
@@ -451,7 +460,12 @@ baile: jsr mcalla
  jcc @l
  lda bsa
  jne @l
-@fin: lda #148
+@fin: pla
+ ldx moff             ; quitada mientras se bailaba: tambien se acabo el bucle, como en mtecla
+ beq :+
+ lda #0
+: sta mbuc
+ lda #148
  sta ny
  stz sfx
  lda np
@@ -631,7 +645,9 @@ bpose: ldy #0
 @p: .byte 2,IDLE,6,IDLE
 @s: .byte 2,5,8,10,11,10,8,5,2
 ; --- creditos: despues de la ultima mision ---
-creditos: stz t0
+creditos: stz mfr      ; otro sitio: su frase de musica (no pasa por muslug)
+ stz mcal
+ stz t0
  lda #39
  sta t1
  stz t2
@@ -652,8 +668,15 @@ creditos: stz t0
  bit vbt
  bmi @f
  ldx kev
+ beq @n
+ cpx #'M'             ; M y R son de la musica; cualquier otra, seguir
+ beq @mr
+ cpx #'R'
  bne @f
- dec
+@mr: pha
+ jsr mtecla
+ pla
+@n: dec
  bne @l
  plx
  dex

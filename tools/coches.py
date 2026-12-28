@@ -4,6 +4,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(__file__))
 import numpy as np
 from PIL import Image, ImageDraw
 import mock
+from idioma import INGLES
 def lienzo(): im=Image.new('1',(62,34),0); m=Image.new('1',(62,34),0); return im,m,ImageDraw.Draw(im),ImageDraw.Draw(m)
 def ruedas(d,q,xs,w=10,y=27):
     for x in xs: q.rectangle([x,y,x+w,33],fill=1); d.rectangle([x,y+2,x+w,33],fill=1); d.rectangle([x+2,y+2,x+w-2,31],fill=0)
@@ -32,9 +33,10 @@ def patrulla():
     d.rectangle([16,2,46,4],fill=0); d.rectangle([17,2,25,4],fill=1); d.rectangle([37,2,45,4],fill=1); d.line([30,3,32,3],fill=1)
     ruedas(d,q,(4,47),10); d.polygon([(21,8),(41,8),(45,13),(17,13)],fill=0)
     d.rectangle([2,16,60,24],fill=0)                                       # maletero negro, letrero blanco
-    for i,t in enumerate(('###.###.#...#.###.#.###','#.#.#.#.#...#.#...#.#.#','###.#.#.#...#.#...#.###','#...#.#.#...#.#...#.#.#','#...###.###.#.###.#.#.#')):
+    for i,t in enumerate(('###.###.#...#.###.###','#.#.#.#.#...#.#...#..','###.#.#.#...#.#...###','#...#.#.#...#.#...#..','#...###.###.#.###.###') if INGLES else
+                         ('###.###.#...#.###.#.###','#.#.#.#.#...#.#...#.#.#','###.#.#.#...#.#...#.###','#...#.#.#...#.#...#.#.#','#...###.###.#.###.#.#.#')):      # POLICE o POLICIA
         for j,c in enumerate(t):
-            if c=='#': d.point((20+j,18+i),1)
+            if c=='#': d.point((20+INGLES+j,18+i),1)
     for x in (4,49): d.rectangle([x,17,x+9,21],fill=1); d.line([x+3,17,x+3,21],fill=0); d.line([x+6,17,x+6,21],fill=0)
     d.line([3,26,59,26],fill=0); return im,m
 def barrera():

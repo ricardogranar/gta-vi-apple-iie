@@ -28,9 +28,11 @@ Lore y personajes de referencia GTA V: Michael en Malibu, Trevor en el faro.
 
 ## Comandos
 - `tools/setup.sh`: herramientas, emulador de pruebas y Apple2TS en un clon nuevo (cc65, clang, node y Python con pillow y numpy en /tmp/a2venv).
-- `tools/build.sh`: compila `build/golpe.po` y dice los bytes libres de cada sitio.
-- `tools/release.sh`: regenera `web/` (disco, audios y capturas).
-- `./JUGAR.command`: abre el juego en Apple2TS (puerto 6502; con `PORT=6517` usa otro).
+- `tools/build.sh`: compila `build/golpe.po` en español (`IDIOMA=en tools/build.sh`, en inglés) y dice los bytes libres de cada sitio. Las pruebas van en el idioma de
+  lo que haya compilado.
+- `tools/release.sh`: regenera `web/es` y `web/en` (disco, audios y capturas); con `es` o `en`, solo ese. Las páginas se escriben a mano.
+- Textos: se escriben en español donde siempre y se traducen en `tools/ingles.py` (los límites de letras, arriba del fichero). Si falta uno, la construcción en inglés se para.
+- `./JUGAR.command` (`./PLAY.command`, en inglés): abre el juego en Apple2TS (puerto 6502; con `PORT=6517` usa otro).
 
 ## Trampas que ya nos han costado tiempo
 - La ROM de disco deja encendida la fase 0 del motor: hay que apagarla antes de mover el

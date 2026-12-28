@@ -5,6 +5,7 @@
 import sys,os,json,glob,importlib.util
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import font
+from idioma import T
 AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.dirname(AQUI)
 # --- el plano (docs/DISENO.md) ---
 IDS='CEN1 CEN2 CEN3 CEN4 CEN5 CEN6 RADIO PLA1 PLA2 PLA3 PLA4 CLUB DESP PUE1 PUE2 PUE3 NAVE BARCO HAB1 HAB2 HAB3 HAB4 ARMAS AER1 AER2 PAN1 PAN2 FAR1 FAR2 FAR3 FAR4 YATE SALON'.split()
@@ -72,7 +73,10 @@ def polilinea(p,pluma=BLANCA):
 def ancho_texto(s,ancho=1,ancha=False): return len(s)*(6*ancho+(ancho if ancha else 0))-ancho-(ancho if ancha else 0)
 def texto(s,x,y,estilo=LISO,ancho=1,alto=1,vertical=False,ancha=False,en=None):
     "en=(x0,w): lo centra en ese tramo (y no hace caso de x)"
-    w=5*ancho if vertical else ancho_texto(s,ancho,ancha)
+    t=T(s); d=len(s)-len(t)                    # traducido, centrado en el sitio que ocupa en espanol
+    if vertical: y+=4*alto*d
+    elif not en: x+=(ancho_texto(s,ancho,ancha)-ancho_texto(t,ancho,ancha))//2
+    s=t; w=5*ancho if vertical else ancho_texto(s,ancho,ancha)
     if en: x=en[0]+(en[1]-w+1)//2
     if not G().fino: exige(0<=x and x+w<=280,'el texto no cabe:',s,x,w); exige(0<=y and y+(8*alto*len(s) if vertical else 7*alto)<=160,'el texto no cabe:',s)
     c=font.enc(s); G().pon(0xE9,estilo|(ancho-1)<<2|(alto-1)<<4|vertical<<6|ancha<<7,_x(x),_y(y),*c[:-1],c[-1]|128)

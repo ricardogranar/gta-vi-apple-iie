@@ -4,6 +4,7 @@ from driver import G,turnos,disco,mutables,cabezas
 from partida import en,guardia,alvolante,a_pie as _a_pie,vacia,arranca,libre,foto,linea
 from jugador import fichas
 from almacen import bloques,mini
+from idioma import P
 T=[]
 def t(f): T.append(f); return f
 RIGHT,LEFT,SPC,ESC=0x15,0x08,0x20,0x1B
@@ -64,7 +65,7 @@ def pistola():
 @t
 def sin_balas():
     "sin balas se pega de cerca; el contador no pasa de cero y el marcador lo dice"
-    g=a_pie(pis=1,gon=0); g.btn(0,2); g.fl(8); assert g.pk('pis')==0; guardia(g,86,descanso=99); g.btn(0,2); g.fl(1); assert g.pk('ghp')==1 and g.pk('pis')==0; assert texto(g,22,14,5)=='PUÑOS',texto(g,22,14,5)
+    g=a_pie(pis=1,gon=0); g.btn(0,2); g.fl(8); assert g.pk('pis')==0; guardia(g,86,descanso=99); g.btn(0,2); g.fl(1); assert g.pk('ghp')==1 and g.pk('pis')==0; assert texto(g,22,14,5)==P('PUÑOS'),texto(g,22,14,5)
     guardia(g,130,descanso=99); g.fl(9); g.btn(0,2); g.fl(3); assert g.pk('ghp')==2,'pega de lejos'; g.close()
 def caja_tipo(n,i):      # tabla ctt0-ctt2 de tools/ciudad.py
     s=open('build/ciudad.inc').read(); v=re.search(rf'^ctt{i}: *\n?((?: *\.byte [^\n]*\n)+)',s,re.M).group(1); return [int(q) for q in re.findall(r'\d+',v.replace('.byte',''))][n] if fichas()[n][40+2*i] else 7
@@ -72,7 +73,7 @@ def caja_tipo(n,i):      # tabla ctt0-ctt2 de tools/ciudad.py
 def marcador():
     "el marcador dice siempre el arma y las balas que se llevan: al empezar, al recoger, al repetir la escena y con dos jugadores"
     def mira(g,fila,p):
-        g.fl(5); a,b,n=g.pk('arm'+p),g.pk('bal'+p),g.pk('pis'+p); t=texto(g,fila,14,13); q=('PISTOLA' if n else 'PUÑOS','METRALLETA','ESCOPETA')[a]; n=b if a else n
+        g.fl(5); a,b,n=g.pk('arm'+p),g.pk('bal'+p),g.pk('pis'+p); t=texto(g,fila,14,13); q=P(('PISTOLA' if n else 'PUÑOS','METRALLETA','ESCOPETA')[a]); n=b if a else n
         assert t[:10].strip()==q and t[10:]==(f'{n:3d}' if n else '   '),(t,q,n)
         for k in range(7):
             f=0x2000+((fila*8>>3)&7)*128+(fila*8>>6)*40+k*1024; assert g.pk(f,40)==g.pk(f+0x2000,40),'las dos paginas no dicen lo mismo'
@@ -84,7 +85,7 @@ def marcador():
         g.joy()
     F=fichas(); import mundo; tipos=lambda n: g.pk('ctip',3); cen=lambda n,i: 2*F[n][40+2*i]
     g=a_pie(0); mira(g,22,''); assert texto(g,22,24,3)==' 12'
-    i=next(i for i in range(3) if F[0][40+2*i] and g.pk('ctip',3)[i]==0); ve(g,cen(0,i)); mira(g,22,''); assert texto(g,22,24,3)==' 24'; g.po('arm',1); g.po('bal',30); g.po('ev',255); mira(g,22,''); assert texto(g,22,14,13)=='METRALLETA 30'
+    i=next(i for i in range(3) if F[0][40+2*i] and g.pk('ctip',3)[i]==0); ve(g,cen(0,i)); mira(g,22,''); assert texto(g,22,24,3)==' 24'; g.po('arm',1); g.po('bal',30); g.po('ev',255); mira(g,22,''); assert texto(g,22,14,13)==f"{P('METRALLETA'):11s}30"
     otra(g,1); g.po('hp',1); mira(g,22,''); guardia(g,g.w('nx')+60)
     for _ in range(80):
         g.fl(1)
@@ -355,7 +356,7 @@ def azar_combate():
 @t
 def pausa_y_portada():
     "ESC pausa a pie y al volante; Q vuelve a la portada, que queda como estaba, y se puede volver a jugar"
-    g=a_pie(0); f=g.regs()[1]; g.c(f'key {ESC:x}','run 40'); f=g.regs()[1]; g.c('run 40'); assert g.regs()[1]==f,'no pausa'; assert linea(g)==linea(g,0x4000) and 'PAUSA' in linea(g),linea(g); g.c(f'key {ESC:x}','run 40'); assert g.regs()[1]>f+5
+    g=a_pie(0); f=g.regs()[1]; g.c(f'key {ESC:x}','run 40'); f=g.regs()[1]; g.c('run 40'); assert g.regs()[1]==f,'no pausa'; assert linea(g)==linea(g,0x4000) and P('PAUSA') in linea(g),linea(g); g.c(f'key {ESC:x}','run 40'); assert g.regs()[1]>f+5
     ref=fijo(g); g.c(f'key {ESC:x}','run 30','key 51','run 290','btn 1 1','run 6','btn 1 0','run 60'); g.fl(3); compara(ref,fijo(g),'tras salir a la portada desde la calle'); otra(g,0)
     for _ in range(3):
         coche(g,0); callar(g); g.c(f'key {ESC:x}','run 30'); f=g.regs()[1]; g.c('run 30'); assert g.regs()[1]==f; g.c('key 51','run 290');
@@ -564,8 +565,8 @@ def portada_de_la_ciudad():
     g=a_pie(0); g.po('origen',0); ref=None; V=set()
     for k in range(14):
         g.po('rnd',1+k*18); g.c(f'key {ESC:x}','run 30','key 51'); hasta(g,'portada'); hasta(g,'playtitle'); g.c('run 10'); m=g.mem(); p=m[0x4000:0x6000]; V.add(hash(p)); assert g.pk('jugado')==255 and sum(b!=0 for b in p)>2500,k
-        assert 'JUGADORES' in linea(g,0x4000,176,0,40) and 'SEGUIR' in linea(g,0x4000,184,0,40),'menu ilegible'
-        if k==3: g.c('key 47','run 20'); assert 'SE GRABARÁ SIN EL DIBUJO DE PORTADA' in linea(g,0x4000,168,0,40); g.c(f'key {ESC:x}','run 20')      # y con G se avisa
+        assert P('JUGADORES') in linea(g,0x4000,176,0,40) and P('SEGUIR') in linea(g,0x4000,184,0,40),'menu ilegible'
+        if k==3: g.c('key 47','run 20'); assert P('SE GRABARÁ SIN EL DIBUJO DE PORTADA') in linea(g,0x4000,168,0,40); g.c(f'key {ESC:x}','run 20')      # y con G se avisa
         f=fijo(g); f={n:v[:g.L['guiones']-0x3900] if n=='auxiliar' else v for n,v in f.items() if 'reposicion' not in n}; ref=ref or f; compara(ref,f,k); g.c('btn 1 1','run 6','btn 1 0','run 60'); g.fl(3)
     assert len(V)>6 and not codigo(g),len(V); g.close()
 @t
@@ -608,7 +609,7 @@ def reset_por_cinta():
                 else: r.random()<.5 and coche(g); g.c('key 1b','run 30','key 51'); c(1500000)     # volviendo a la portada
         for v in range(1+k%3):
             g.c('reset','disk eject'); hasta(g,'playtitle',400); g.c('run 15'); m=g.mem(); p=m[0x4000:0x6000]; jug=jug and g.pk('jugado')!=0
-            assert m[0x3F4]==m[0x3F3]^0xA5 and (quita(p)==lam)==(not jug),(k,v,'portada',jug); assert 'JUGADORES' in linea(g,0x4000,176,0,40) and ('SEGUIR' in linea(g,0x4000,184,0,40))==foto_,(k,v,'menu')
+            assert m[0x3F4]==m[0x3F3]^0xA5 and (quita(p)==lam)==(not jug),(k,v,'portada',jug); assert P('JUGADORES') in linea(g,0x4000,176,0,40) and (P('SEGUIR') in linea(g,0x4000,184,0,40))==foto_,(k,v,'menu')
         if not foto_: foto(g,libre(0))
         arranca(g); assert g.pk('fmode')==0 and not codigo(g),(k,codigo(g)[:4]); compara(ref,firme(g),k); coche(g); compara(refc,firme(g),(k,'coche'))
         if k%8 in (1,5):      # y grabar despues sale bien
@@ -633,6 +634,39 @@ def suena(g,campos=60):   # chasquidos del altavoz en ese tiempo
     g.c('wav0',f'cyc {campos*20280}'); g.c('clics build/t/s%d.cl'%id(g)); g.regs(); return sum(1 for _ in open('build/t/s%d.cl'%id(g)))
 CLUB=11
 def al_club(g): otra(g,CLUB)
+def bucle(g):   # R: en bucle, como hace falta para medir la musica sin que se acabe la frase
+    if not g.pk('mbuc'): g.tap(ord('R'))
+    assert g.pk('mbuc')==1 and g.pk('moff')==0 and g.pk('mcal')==0; return g
+def nota(g,campos=90):   # suena alguna nota de la melodia
+    for _ in range(campos//2):
+        if g.pk('mns')==0x80: return True
+        g.c('run 2')
+    return False
+def calla(g,tope=420):   # campos que tarda en acabar la frase que suena
+    g.c(f'until {g.L["musfr"]:x} 60'); g.rd(); a=g.regs()[0]
+    while not g.pk('mcal'):
+        g.c('run 5'); assert (g.regs()[0]-a)/20280<tope,'la frase no se acaba'
+    return (g.regs()[0]-a)/20280
+@t
+def musica_una_frase():
+    "lo normal: al llegar a cada sitio suena una frase entera de su cancion y se calla; en el siguiente suena la que viene detras; quedarse no la repite"
+    import music
+    g=a_pie(0); vacia(g); assert g.pk('mbuc')==0 and g.pk('moff')==0; F={a:(b,n) for a,b,n in music.frases(0)}; assert len(F)>2; de=0
+    for v,k in enumerate((3,16,24,1,0,3,16)):
+        d=calla(g); a,n=F[de]; assert g.pk('mst')==a,('no es la frase que toca',v,de,g.pk('mst'),F)
+        assert d<=(n+1)*music.CAMPOS[0]+6,(d,n); g.po('mtmr',0); g.fl(3); assert suena(g,150)==0 and g.pk('mst')==a,'no se calla'; de=a
+        otra(g,k); assert g.pk('mcal')==0 and suena(g,30)>20,('no suena al llegar',k)
+    otra(g,CLUB); assert g.pk('mtrk')==2 and suena(g,30)>20; calla(g); assert g.pk('mst') in [b for _,b,_ in music.frases(2)] and suena(g,60)==0
+    otra(g,0); coche(g); assert g.pk('mtrk')==1 and g.pk('mcal')==0 and nota(g),'al volante no suena nada'; calla(g); g.joy(127,0); g.fl(20); assert g.pk('mson')<128 and suena(g,30)>0 and not nota(g),'al volante, acabada la frase, el motor'
+    d=g.pk('dis'); g.po('seg',5); n=0      # y en cada barrio, la frase siguiente
+    while g.pk('dis')==d: assert g.pk('mcal'),(n,'suena antes de tiempo'); [g.po(g.L['ok']+i,0) for i in range(8)]; g.po('px',0); g.po('sig',0); g.po('spd',44); g.fl(1); n+=1; assert n<400,g.pk('seg')
+    assert g.pk('mcal')==0 and nota(g),'en el barrio nuevo no suena nada'; calla(g); g.po('spd',0); g.po('kgas',0); g.joy(); g.po('gunt',0); g.btn(); hasta(g,'fmain',400); assert g.pk('mcal')==0 and nota(g),'al bajar no suena nada'; g.close()
+    for que in ('caer','detenido'):
+        g=a_pie(1) if que=='caer' else sube(); calla(g)
+        if que=='caer': guardia(g,g.w('nx')+60); g.po('hp',1)
+        else: g.po('busted',1)
+        hasta(g,'mentra',900); g.c('run 60'); g.fl(3)
+        assert g.pk('mcal')==0 and nota(g),(que,'no suena nada al volver a empezar'); g.close()
 @t
 def musica_no_para():
     "con la musica puesta el juego no se detiene ni un instante, en la calle, en el club y en coche"
@@ -643,7 +677,7 @@ def musica_no_para():
             if sitio=='club': al_club(g)
             if sitio=='coche': coche(g)
             if sitio!='coche': g.po('gon',0); g.po('grsp',255)
-            g.joy(127,0) if sitio=='coche' else g.joy(255); g.fl(20); assert g.pk('moff')==0 and suena(g,30)>30; c=[]; g.po2('nx',120) if sitio!='coche' else 0
+            bucle(g); g.joy(127,0) if sitio=='coche' else g.joy(255); g.fl(20); assert g.pk('moff')==0 and suena(g,30)>30; c=[]; g.po2('nx',120) if sitio!='coche' else 0
             for i in range(120):
                 if i%40==20 and sitio!='coche': g.joy(0 if i%80<40 else 255)
                 g.fl(1); c.append(g.regs()[0])
@@ -652,43 +686,73 @@ def musica_no_para():
             g.close()
 @t
 def musica_tecla_m():
-    "M quita y pone la musica en cualquier momento, sin parar, y se recuerda al subir y bajar del coche"
+    "M calla la musica en cualquier momento, sin parar, y se recuerda al cambiar de sitio; otra vez M vuelve a lo normal, y R la pone en bucle aunque este quitada"
     g=a_pie(0); g.fl(3); assert suena(g)>100
-    g.tap(ord('M')); g.fl(2); assert g.pk('moff')==1 and suena(g)==0
+    def letrero(n): g.po('mtmr',0); g.po('mavt',0); g.po('chs',0); g.fl(3); assert g.pk('curm')==MRADIO+n,('el letrero no dice la verdad',n,g.pk('curm')-MRADIO)
+    g.tap(ord('M')); g.fl(2); assert g.pk('moff')==1 and suena(g)==0; letrero(0); g.fl(3); g.tap(ord('M')); letrero(1); g.tap(ord('R')); letrero(4); g.tap(ord('M')); letrero(0)
     al_club(g); assert suena(g)==0,'vuelve sola al cambiar de sitio'; otra(g,0)
     coche(g); assert g.pk('fmode')==1 and g.pk('moff')==1 and g.pk('mson')<128
-    g.tap(ord('m')); g.fl(2); assert g.pk('moff')==0 and suena(g)>100 and g.pk('mson') in (0,128); f=g.regs()[1]; g.c('run 100'); assert g.regs()[1]>f+10
+    g.tap(ord('m')); g.fl(2); assert g.pk('moff')==0 and g.pk('mbuc')==0 and suena(g)>100; f=g.regs()[1]; g.c('run 100'); assert g.regs()[1]>f+10
     g.tap(ord('M')); g.fl(1); assert g.pk('moff')==1; g.po('spd',0); g.po('kgas',0); g.po('gunt',0); g.btn(); g.fl(3); assert g.pk('fmode')==0 and g.pk('moff')==1 and suena(g)==0
-    g.tap(ord('M')); g.fl(1); assert g.pk('moff')==0 and suena(g)>100; g.close()
+    g.tap(ord('M')); g.fl(1); assert g.pk('moff')==0 and suena(g)>100; calla(g); assert suena(g)==0
+    g.tap(ord('M')); g.tap(ord('R')); g.fl(1); assert (g.pk('moff'),g.pk('mbuc'),g.pk('mtrk'))==(0,1,0) and suena(g)>100
+    g.tap(ord('M')); g.fl(6); g.tap(ord('M')); g.fl(1); assert (g.pk('moff'),g.pk('mbuc'))==(0,0),'M no quita el bucle'      # (dos toques de la misma tecla en menos de 4 fotogramas son un rebote: kbd); g.close()
 @t
 def musica_tecla_r():
-    "R cambia de emisora sin parar el juego, cada sitio recuerda la suya y sale su nombre unos segundos"
-    g=a_pie(0); assert g.pk('mtrk')==0,'en la calle, Flower'; base=g.pk('emis',3); assert base==[0,1,2]
-    for k in (1,2,0,1):
-        f=g.regs()[1]; g.tap(ord('R')); assert g.regs()[1]-f<=4; g.fl(2); assert g.pk('mtrk')==k and suena(g,30)>30; g.po('mtmr',0); g.fl(2); assert g.pk('curm')==MRADIO+1+k,(k,g.pk('curm'))
-    g.fl(80); assert g.pk('curm')!=MRADIO+2,'el letrero no se quita'
-    al_club(g); assert g.pk('mtrk')==2,'en el club, EOO'
+    "R pone en bucle la cancion del sitio; otra vez R, la siguiente. Sin parar el juego, cada sitio recuerda la suya, el bucle sigue al cambiar de sitio y sale el nombre unos segundos"
+    g=a_pie(0); assert g.pk('mtrk')==0,'en la calle, Flower'; base=g.pk('emis',3); assert base==[0,1,2]; calla(g); assert suena(g,30)==0
+    for k in (0,1,2,0,1):
+        f=g.regs()[1]; g.tap(ord('R')); assert g.regs()[1]-f<=4; g.fl(2); assert g.pk('mbuc')==1 and g.pk('mtrk')==k and suena(g,30)>30; g.po('mtmr',0); g.fl(2); assert g.pk('curm')==MRADIO+4+k,(k,g.pk('curm'))
+    g.fl(80); assert g.pk('curm')!=MRADIO+5,'el letrero no se quita'
+    al_club(g); assert g.pk('mtrk')==2 and g.pk('mbuc')==1,'en el club, EOO'
     otra(g,3); assert g.pk('mtrk')==1; g.tap(ord('R')); g.tap(ord('R')); assert g.pk('mtrk')==0
-    otra(g,0); coche(g); assert g.pk('mtrk')==1,'al volante, Amanece'; g.tap(ord('r')); g.fl(1); assert g.pk('mtrk')==2 and g.pk('fmode')==1; g.close()
+    otra(g,0); coche(g); assert g.pk('mtrk')==1 and g.pk('mbuc')==1,'al volante, Amanece'; g.tap(ord('r')); g.fl(1); assert g.pk('mtrk')==2 and g.pk('fmode')==1; g.close()
 @t
 def musica_sin_huecos():
-    "tres minutos seguidos: ni un silencio de mas de 0,8 s, a pie y en coche (entre vueltas toca el bajo solo)"
+    "en bucle, tres minutos seguidos: ni un silencio de mas de 0,8 s, a pie y en coche (entre vueltas toca el bajo solo)"
     for em in (0,1,2,'coche'):
         g=a_pie(0)
-        if em=='coche': coche(g)
-        else: [g.tap(ord('R')) for _ in range(em)]
+        if em=='coche': coche(g); bucle(g)
+        else: [g.tap(ord('R')) for _ in range(em+1)]; assert g.pk('mtrk')==em
         g.po('gon',0) if em!='coche' else 0; g.c('wav0'); a=g.regs()[0]; b=0
         for i in range(30): g.c('run 300'); g.po('hits',0); g.po('grsp',255) if em!='coche' else [g.po(n,0) for n in ('sig','pst','tdet')]     # (en el coche, que no lleguen a detenerte)
         f='build/t/hue%s.cl'%em; g.c('clics '+f); z=g.regs()[0]; c=[a]+[int(x) for x in open(f)]+[z]; d=max(y-x for x,y in zip(c,c[1:]))/1015625; assert z-a>170*1015625 and d<.8,(em,d); g.close()
 @t
 def musica_letrero():
     "el letrero de la radio espera a que se haya leido el objetivo y no tapa avisos ni la charla; pedido con R sale tambien delante de un coche, y la oferta vuelve despues"
-    g=a_pie(0); otra(g,CLUB); g.po2('nx',80); g.po('chs',0); v=[]
+    N=MRADIO+7; g=a_pie(0); otra(g,CLUB); g.po2('nx',80); g.po('chs',0); v=[]
     for _ in range(420): g.po('mtmr',0); g.fl(1); g.po('grsp',255); v.append(g.pk('curm'))
     R=MRADIO+3; assert v[0]>=0xF0 and R in v and v.index(R)>20 and 40<v.count(R)<120 and v[-1]>=0xF0,v
     for q in ('mavt','chs'):
-        g.po('mtmr',0); g.po('mavt',0); g.po('chs',0); g.po(q,40 if q=='mavt' else 1); g.tap(ord('R')); g.fl(1); assert not MRADIO<=g.pk('curm')<MRADIO+4,(q,g.pk('curm')); g.po(q,0)
-    g.close(); g=a_pie(0); g.po('mtmr',0); g.po2('nx',2*fichas()[0][10]); g.fl(6); b=g.pk('curm'); assert b>=0xF0 and b!=0xF0,b; g.tap(ord('R')); g.fl(2); assert MRADIO<=g.pk('curm')<MRADIO+4,(b,g.pk('curm')); n=next((i for i in range(200) if (g.fl(1),g.pk('curm')==b)[1]),None); assert n is not None and n>10,('la oferta no vuelve',b,g.pk('curm')); g.close()
+        g.po('mtmr',0); g.po('mavt',0); g.po('chs',0); g.po(q,40 if q=='mavt' else 1); g.tap(ord('R')); g.fl(1); assert not MRADIO<=g.pk('curm')<N,(q,g.pk('curm')); g.po(q,0)
+    g.close(); g=a_pie(0); g.po('mtmr',0); g.po2('nx',2*fichas()[0][10]); g.fl(6); b=g.pk('curm'); assert b>=0xF0 and b!=0xF0,b; g.tap(ord('R')); g.fl(2); assert MRADIO<=g.pk('curm')<N,(b,g.pk('curm')); n=next((i for i in range(200) if (g.fl(1),g.pk('curm')==b)[1]),None); assert n is not None and n>10,('la oferta no vuelve',b,g.pk('curm')); g.close()
+def en_portada(g,k):   # pulsa la tecla k en la portada y deja un segundo
+    g.c(f'key {ord(k):x}','run 50')
+@t
+def musica_portada():
+    "en la portada M calla y vuelve a poner la musica, R la pone aunque este quitada, y si se empieza callada la partida empieza callada"
+    for dos in (False,True):
+        g=G(); hasta(g,'playtitle',3000); g.c('run 60'); assert suena(g)>100
+        en_portada(g,'M'); assert g.pk('moff')==1 and suena(g)==0; en_portada(g,'M'); assert g.pk('moff')==0 and suena(g)>100
+        en_portada(g,'M'); en_portada(g,'R'); assert g.pk('moff')==0 and suena(g)>100; en_portada(g,'m'); assert g.pk('moff')==1
+        g.c('key 32','run 30') if dos else 0; g.c('btn 1 1','run 6','btn 1 0','run 60'); g.fl(20); assert g.pk('fmode')==0 and g.pk('np')==dos and g.pk('moff')==1 and suena(g)==0,(g.pk('np'),g.pk('moff'))
+        g.tap(ord('M')); g.fl(1); assert g.pk('moff')==0 and suena(g)>100; g.close()
+    if not os.path.exists(HW): return
+    g=G(emu=HW); g.c('run 400',f'hold {ord("M"):x}'); v=[]      # con la repeticion del teclado de verdad: mantenida, una sola vez
+    for _ in range(12): g.c('run 10'); v.append(g.pk('moff'))
+    g.c('hold 0','run 30'); assert g.pk('moff')==1 and sum(a!=b for a,b in zip([0]+v,v+[1]))==1,v; g.close()
+@t
+def musica_sale_del_bucle():
+    "si se deja un sitio en bucle y a medias del bajo solo, y luego se quita el bucle, al volver suena la melodia"
+    g=a_pie(0); vacia(g); bucle(g); g.po('mpau',1); g.po('mst',44); al_club(g); g.tap(ord('M')); g.fl(6); g.tap(ord('M')); assert (g.pk('mbuc'),g.pk('moff'))==(0,0)
+    otra(g,0); assert g.pk('mtrk')==0 and g.pk('mpau')==0; v=set()
+    for _ in range(60): g.c('run 2'); v.add(g.pk('mns'))
+    assert 0x80 in v,v; g.close()
+@t
+def creditos_principio():
+    "los creditos del principio esperan unos 5 s cuando el juego arranca de golpe, y una tecla los quita"
+    def tarda(**k): g=G(**k); hasta(g,'playtitle',3000); c=g.regs()[0]/1015625; g.close(); return c
+    a,b=tarda(creditos=True),tarda(); assert 4<a-b<7,(a,b)
 @t
 def palanca_y_sonidos():
     "disparar no cambia lo que se lee de la palanca: se sigue corriendo y frenando con ella a medio recorrido"
@@ -703,7 +767,7 @@ def musica_botones():
         g=a_pie(0); 
         if sitio=='coche': coche(g)
         else: g.po('gon',0); g.po('grsp',255)
-        g.fl(3); c0=g.regs()[0]; g.c(f'traza {g.L["mst"]:x}')
+        bucle(g); g.fl(3); c0=g.regs()[0]; g.c(f'traza {g.L["mst"]:x}')
         for i in range(30):
             if sitio=='calle': g.po2('nx',120); g.po('hp',6); g.po('pis',30)
             else: g.po('spd',30); g.po('crash',0); g.po('hits',0); g.po('busted',0)
@@ -719,17 +783,17 @@ def musica_compas_y_afinacion():
         r=afina.graba(q,8,wav=False,habla=False); assert r and r['notas']>=r['total']-1,(q,r); assert r['fps']>fps and abs(r['cents'])<c and r['energia']>e and abs(r['paso']/p-1)<.03 and r['desv']<pd,(q,{k:round(float(v),2) for k,v in r.items()})
 @t
 def musica_en_los_cambios():
-    "una carga (otra pantalla, subir al coche, bajar) es una pausa y nada mas: suena enseguida la misma nota, por donde iba, y no se pierde ningun paso de la partitura"
+    "en bucle, una carga (otra pantalla, subir al coche, bajar) es una pausa y nada mas: suena enseguida la misma nota, por donde iba, y no se pierde ningun paso de la partitura"
     def oye(g): return g.pk('mtrk'),g.pk('mst'),g.pk('mcnt'),g.pk('mns')&0x82,g.pk('mni')
     for d in (3,16,24,1):
-        g=a_pie(0); vacia(g); g.fl(8)
+        g=a_pie(0); vacia(g); bucle(g); g.fl(8)
         while not g.pk('mns') or g.pk('mcnt')<4: g.fl(1)
         a=oye(g); g.po('chg',d); hasta(g,'loadscene'); b=oye(g); hasta(g,'fmain',400); g.c('run 2'); c=oye(g); assert g.pk('scn')==d and a[0]==b[0]==c[0] and b[1]==c[1] and b[2]-3<=c[2]<=b[2] and b[3:]==c[3:],(d,a,b,c); assert suena(g,3)>3; g.close()
 @t
 def cada_emisora_sigue():
-    "al subir al coche, bajar y entrar en el club cambia la emisora, pero cada una sigue por la nota en la que se quedo"
+    "en bucle, al subir al coche, bajar y entrar en el club cambia la emisora, pero cada una sigue por la nota en la que se quedo"
     def oye(g): return g.pk('mtrk'),g.pk('mst'),g.pk('mcnt'),g.pk('mvue'),g.pk('mpau'),g.pk('mni'),g.pk('mnf')
-    g=a_pie(0); vacia(g); g.fl(150); v={}
+    g=a_pie(0); vacia(g); bucle(g); g.fl(150); v={}
     def cambia(que,lista):
         que(); hasta(g,'mguar',400); a=oye(g); hasta(g,lista,900); g.c('cyc 60'); b=oye(g); assert a[0]!=b[0]; v[a[0]]=a
         if b[0] in v: w=v[b[0]]; assert b[1]==w[1] and b[3:]==w[3:] and w[2]-3<=b[2]<=w[2],('no sigue por donde iba',w,b)
@@ -742,7 +806,7 @@ def cada_emisora_sigue():
 @t
 def musica_efectos():
     "un disparo y un salto se oyen por encima de la musica y esta sigue sin perder el compas"
-    g=a_pie(0); al_club(g); g.fl(4); g.c(f'traza {g.L["mson"]:x}'); g.btn(0,2); g.fl(12); g.c('dumptraza build/t/efe.tr'); g.regs(); v=[int(l.split()[2]) for l in open('build/t/efe.tr')]
+    g=a_pie(0); al_club(g); bucle(g); g.fl(4); g.c(f'traza {g.L["mson"]:x}'); g.btn(0,2); g.fl(12); g.c('dumptraza build/t/efe.tr'); g.regs(); v=[int(l.split()[2]) for l in open('build/t/efe.tr')]
     assert 0xC0 in v and v[-1] in (0,0x80) and g.pk('efn')==0,v[:9]
     g.c(f'traza {g.L["mst"]:x}')
     for i in range(12): g.po('pis',20); g.btn(0,2); g.joy(127,0); g.fl(2); g.joy(); g.fl(6)
@@ -750,7 +814,7 @@ def musica_efectos():
 @t
 def efectos_del_combate():
     "los once efectos suenan, son distintos entre si, tapan la nota solo mientras duran y la musica no pierde el compas"
-    g=a_pie(0); al_club(g); g.fl(6); v={}; g.c(f'traza {g.L["mst"]:x}')
+    g=a_pie(0); al_club(g); bucle(g); g.fl(6); v={}; g.c(f'traza {g.L["mst"]:x}')
     for n in range(1,12):
         g.po('sfx',n); q=[]; g.po('grsp',255)
         while g.pk('sfx'): g.c('cyc 2000')
