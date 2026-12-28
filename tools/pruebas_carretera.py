@@ -392,8 +392,10 @@ def pausa_con_la_tecla_mantenida():
 def dificultad():
     "con una barra se escapa cualquiera; con 4 o 5, quien va a fondo sin turbo ni tiros acaba destrozado y detenido muchas veces, y quien usa lo que tiene suele librarse (tools/conductores.py)"
     import conductores as c
-    r={(p,s):[c.persigue(p,s,40+i,100) for i in range(n)] for p,s,n in (('torpe',1,8),('medio_nt',5,16),('medio',4,8))}; f=lambda k,z:sum(x['fin']==z for x in r[k])
-    assert f(('torpe',1),'libre')>=7,[x['fin'] for x in r['torpe',1]]; assert f(('medio_nt',5),'detenido')>=4 and f(('medio_nt',5),'libre')<=6,[x['fin'] for x in r['medio_nt',5]]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as ex: r={(p,s):list(ex.map(lambda i:c.persigue(p,s,40+i,100),range(n))) for p,s,n in (('torpe',1,8),('medio_nt',5,48),('medio',4,8))}     # (en medio_nt detienen a la mitad: con 16 partidas bajaba de 4 por puro azar)
+    f=lambda k,z:sum(x['fin']==z for x in r[k])
+    assert f(('torpe',1),'libre')>=7,[x['fin'] for x in r['torpe',1]]; assert f(('medio_nt',5),'detenido')>=12 and f(('medio_nt',5),'libre')<=18,[x['fin'] for x in r['medio_nt',5]]
     assert f(('medio',4),'libre')>=4 and sum(x['golpes'] for x in r['medio',4])>=16,[(x['fin'],x['golpes']) for x in r['medio',4]]
 if __name__=='__main__':
     import pruebas; pruebas.T[:]=T; pruebas.main()
