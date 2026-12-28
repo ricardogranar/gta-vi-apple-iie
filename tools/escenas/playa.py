@@ -42,63 +42,8 @@ def bola():
 @pieza
 def cabina():
     "mesa del pinchadiscos, 44x24: esquina de arriba a la izquierda"
-    rect(0,4,44,20,NEGRO,FILO_CONTORNO); plato(11,2); plato(33,2)
-    rect(20,0,4,4,BLANCO,CONTORNO)                       # mezclador central, entre los platos
-    with repite(2,1,29): rect(3,9,9,1,BLANCO)            # faders bajo cada plato (x=3 y x=32)
-    rect(4,15,36,1)                                      # reja del frente, en BLANCO heredado
-@pieza
-def dj():
-    "pinchando de tres cuartos, pies en (0,0): 27x37"
-    rect(-6,-2,5,2,BLANCO,CONTORNO); rect(2,-2,5,2,BLANCO,CONTORNO)   # botas
-    rect(-5,-14,4,12,GRIS4); rect(2,-14,4,12,GRIS4)                     # pantalón
-    rect(-5,-27,10,13,GRIS6,FILO_CONTORNO); rect(-5,-20,10,1,NEGRO); rect(-1,-27,1,13)  # torso, banda y cremallera
-    polilinea([(-5,-25),(-9,-22),(-11,-22)],DOBLE); polilinea([(5,-25),(9,-22),(11,-22)],DOBLE)  # brazos al scratch
-    rect(-13,-23,4,2,BLANCO,CONTORNO); rect(9,-23,4,2,BLANCO,CONTORNO)  # manos sobre los vinilos
-    disco(0,-31,4,4,BLANCO); rect(-5,-34,4,5,NEGRO); rect(2,-32,1,1,NEGRO)  # cabeza, pelo trasero, ojo
-    rect(-4,-37,7,3,GRIS3,CONTORNO); rect(2,-36,6,1,GRIS3,CONTORNO)     # flat cap: copa + visera a la derecha
-@pieza
-def bailarina_pole():
-    "pole dance en plataforma: pie de la barra en (0,0), 16x46, pierna apoyada en la barra"
-    rect(3,-46,2,46,BLANCO,CONTORNO)                                   # la barra
-    rect(0,-2,10,2,BLANCO,CONTORNO)                                     # base de la barra
-    rect(-6,-44,6,22,NEGRO)                                             # pelo suelto, espalda
-    disco(-1,-42,3,3,BLANCO,CONTORNO)                                   # cabeza
-    rect(-5,-46,6,3,NEGRO)                                              # pelo, coronilla
-    poligono([(-5,-35),(-2,-37),(2,-37),(5,-34),(5,-28),(-5,-28)],BLANCO,CONTORNO)  # torso desnudo
-    disco(-3,-30,2,2,BLANCO,CONTORNO); disco(2,-30,2,2,BLANCO,CONTORNO)  # pecho
-    rect(-3,-30,1,1,NEGRO); rect(2,-30,1,1,NEGRO)                       # pezones
-    poligono([(-4,-27),(5,-27),(5,-16),(-4,-16)],BLANCO,CONTORNO)       # cadera
-    rect(-1,-18,4,2,NEGRO)                                              # tanga
-    polilinea([(2,-16),(6,-24),(6,-30)],DOBLE_CON_SOMBRA)               # pierna levantada
-    rect(5,-33,3,2,NEGRO)                                               # pie sobre la barra
-    rect(-4,-16,3,15,BLANCO,CONTORNO)                                   # pierna larga, de pie
-    rect(-5,-2,5,2,NEGRO,FILO)                                          # tacón de aguja
-    polilinea([(-4,-34),(2,-33),(4,-32)],DOBLE_CON_SOMBRA)              # brazo a la barra
-    rect(3,-33,3,2,BLANCO,CONTORNO)                                     # mano en la barra
-    polilinea([(-5,-34),(-7,-28),(-5,-22)],DOBLE_CON_SOMBRA)            # otro brazo a la cintura
-    rect(-6,-23,3,2,BLANCO,CONTORNO)                                    # mano en la cintura
-    polilinea([(-4,-42),(-6,-34),(-5,-26)],NEGRA)                       # mechón suelto
-@pieza
-def bailarina_suelo():
-    "variante de suelo: 16x40, las dos piernas en el suelo, una mano en la cabeza"
-    rect(3,-40,2,40,BLANCO,CONTORNO)                                    # la barra
-    rect(0,-2,10,2,BLANCO,CONTORNO)                                     # base de la barra
-    rect(-6,-38,6,18,NEGRO)                                             # pelo suelto, espalda
-    disco(-1,-36,3,3,BLANCO,CONTORNO)                                   # cabeza
-    rect(-5,-40,6,3,NEGRO)                                              # pelo, coronilla
-    poligono([(-5,-31),(-2,-33),(2,-33),(5,-30),(5,-24),(-5,-24)],BLANCO,CONTORNO)  # torso
-    disco(-3,-26,2,2,BLANCO,CONTORNO); disco(2,-26,2,2,BLANCO,CONTORNO)  # pecho
-    rect(-3,-26,1,1,NEGRO); rect(2,-26,1,1,NEGRO)                       # pezones
-    poligono([(-4,-23),(5,-23),(5,-12),(-4,-12)],BLANCO,CONTORNO)       # cadera
-    rect(-1,-14,4,2,NEGRO)                                              # tanga
-    rect(-5,-12,3,11,BLANCO,CONTORNO)                                   # pierna izquierda
-    rect(1,-12,3,11,BLANCO,CONTORNO)                                    # pierna derecha
-    rect(-6,-2,5,2,NEGRO,FILO); rect(0,-2,5,2,NEGRO,FILO)               # tacones
-    polilinea([(-4,-30),(2,-29),(4,-28)],DOBLE_CON_SOMBRA)              # brazo a la barra
-    rect(3,-29,3,2,BLANCO,CONTORNO)                                     # mano en la barra
-    polilinea([(-5,-30),(-7,-34),(-3,-38)],DOBLE_CON_SOMBRA)            # brazo a la cabeza
-    rect(-4,-39,3,2,BLANCO,CONTORNO)                                    # mano en la cabeza
-    polilinea([(-4,-38),(-6,-30),(-5,-22)],NEGRA)                       # mechón suelto
+    rect(0,4,44,20,NEGRO,FILO_CONTORNO); plato(11,2); plato(33,2); texto('DJ',17,10,LISO)
+    rect(3,8,10,1,BLANCO); rect(31,8,10,1); rect(3,12,10,1); rect(31,12,10,1); rect(3,16,10,1); rect(31,16,10,1)
 @escena('CLUB',nombre='MALIBU CLUB')
 def club():
     "por dentro: pista, bola de espejos, cabina en alto y barra"
@@ -109,9 +54,7 @@ def club():
     rect(0,126,78,22,GRIS1); losa(0,120,82,6,plataforma=True)
     with repite(3,1,24): taburete(18,148)
     puerta_doble(106,148); rotulo(82,96,48,15); texto('SALIDA',0,100,en=(82,48))
-    texto('G.RICH DJ',0,76,LISO,1,1,en=(204,44))
-    rect(176,129,104,19,GRIS1); losa(174,120,106,plataforma=True); altavoz(178,119); cabina(204,96); dj(226,120); puerta_calle(264,120)
-    bailarina_pole(28,120); bailarina_suelo(136,148)
+    rect(176,129,104,19,GRIS1); losa(174,120,106,plataforma=True); altavoz(178,119); cabina(204,96); puerta_calle(264,120)
     with repite(5,1,20): rect(182,134,12,12,GRIS3,FILO)
     rect(0,148,280,12,BALDOSA); rect(0,148,280,2,BLANCO)
     puerta(106,'PLA2'); puerta(264,'DESP',120); puestos(enemigos=[(240,120),(160,148)],cajas=[(56,120),(152,148)])

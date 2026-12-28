@@ -21,7 +21,7 @@ Una pantalla tiene 280x160. Se pasa de una a otra andando por el borde, por una 
 | 8 | PLA2 | MALIBU CLUB por fuera: rótulo enorme, marquesina, portero | puerta al club |
 | 9 | PLA3 | Playa DE DÍA: torre de socorrista, sombrillas, mar | arena; cajas en la torre |
 | 10 | PLA4 | Paseo: chiringuito, bicis, palmeras | contacto de carreras |
-| 11 | CLUB | MALIBU CLUB por dentro: stripclub, barras con bailarinas, cabina de G.RICH DJ | suena EoO; bailar baja la búsqueda |
+| 11 | CLUB | MALIBU CLUB por dentro: pista, bola de espejos, cabina, barra | suena EoO; bailar baja la búsqueda |
 | 12 | DESP | Despacho del club: caja fuerte, ventanal, mesa | robo sin que salte la alarma |
 | 13 | PUE1 | Contenedores y grúa (la actual) | trepar |
 | 14 | PUE2 | Muelle: casco de un carguero, pasarela, norays | caer al agua |
@@ -113,6 +113,6 @@ Después, encargos sin fin (taxi, reparto, patrullas, cobros) con dificultad cre
   grabar el disquete.
 
 ## 6. Límites de contenido
-El club es un stripclub: bailarinas en barras, cabina de G.RICH DJ con gorra pinchando y misiones dentro. Explícito, en 1-bit.
+El club es una discoteca: portero, pista, barra, gente bailando y misiones dentro. Sin contenido sexual.
 Las tres canciones que ya hay suenan en vueltas completas, sin cortarse, a pie y en coche. No se añade más música hasta que el
 usuario lo pida (26-12-2026).
