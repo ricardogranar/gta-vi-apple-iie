@@ -34,7 +34,7 @@ trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en
 
 ## Falta
 1. Apuntar lo que cuente el usuario al seguir jugando, y confirmar lo de arriba en el Apple.
-2. Decidir dónde se aloja la página (nada publicado). Los `web/golpe*` son de la versión vieja y se pueden borrar.
+2. Decidir dónde se aloja la página (nada publicado). En `web/` solo queda la versión nueva; los `golpe*` antiguos están en el historial de git.
 <!-- fin-retomar -->
 
 # PLAN — GTA VI adaptado a Apple IIe
