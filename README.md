@@ -31,7 +31,7 @@ tools/setup.sh      # only the first time in each clone
 | Title: `1` / `2`, ← / → | one or two players; Lucia or Jason | |
 | Title: button, `N` | start or resume the game; start a new one | |
 | Title: `R`, `M` | next song; mute | |
-| Title: `G` | save the game to a floppy. Best done before playing: it also works afterwards, but the floppy gets a different title picture | |
+| Title: `G` | copy the game to a floppy (the program, not your progress). Best done before playing: it also works afterwards, but the floppy gets a different title picture | |
 | Stick / arrows | run, jump, climb down | accelerate, brake, steer |
 | Button 0 / Z | fire (or punch, when out of ammo) | turbo |
 | Button 1 / Space | enter, steal, use, talk, skip a line of dialogue | get out (almost stopped); on the move, jump to the car next to you or shoot at the police car |

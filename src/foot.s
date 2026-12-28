@@ -1009,7 +1009,8 @@ tkey: cmp #$20
  adc #65
  jsr beepb
  bra @no
-@mu: lda moff       ; M: quita y pone la musica, y asi se queda al empezar a jugar (musini)
+@mu: stz mbuc        ; M: quita y pone la musica, y asi se queda al empezar a jugar (musini). Con ella se acaba el bucle, como en mtecla
+ lda moff
  eor #1
  sta moff
  bra @sal

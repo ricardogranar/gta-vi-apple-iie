@@ -3,3 +3,4 @@ emulador/
 a.out
 __pycache__/
 .DS_Store
+wav/

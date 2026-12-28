@@ -708,6 +708,7 @@ def necesita():
             elif p.op in (O_ELIMINAR,O_AGUANTAR,O_GUARDIAS): r[l]['enemigos'].add(NENEMIGO[p.args[1]>>4]); r[l]['usos'].append(f'{mi.titulo}: '+('vigilancia' if p.op==O_GUARDIAS else 'pelea'))
     return r
 def docs(b):
+    exige(not INGLES,'docs/MISIONES.md va en espanol: compila antes en espanol (tools/build.sh)')
     f=RAIZ+'/docs/MISIONES.md'; s=open(f).read(); R,_,H=simula(b,lambda *_:None); o=[]
     for k,mi in enumerate(MISIONES+ENCARGOS):
         if k==b.nm: o+=['### Encargos sin fin','','Van en rueda después de la historia; al acabar el último empieza otra ronda. Los sitios `azar A` y `azar B` se sortean en cada título.','']

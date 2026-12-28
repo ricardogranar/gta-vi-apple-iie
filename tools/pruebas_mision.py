@@ -255,6 +255,30 @@ def musica_en_servicios():
         g=pista(); g.fl(6); [toca(g,x) for x in k]; q=int('M' in k); assert e(g)==(q,1),(k,e(g)); g.c(f'key {ESC:x}','run 60'); g.fl(3); assert e(g)==(q,0),(k,e(g)); g.tap(ord('M')); g.fl(2); assert e(g)==(1-q,0); g.close()
     for k,q in (('R',(0,1)),('RRR',(0,1)),('M',(1,0))):
         g=a_pie(0); [(g.tap(ord(x)),g.fl(6)) for x in k]; r=g.pk('emis',3); assert r[0]==(2 if k=='RRR' else 0); g.c(f'key {ESC:x}','run 30','key 51','run 400','btn 1 1','run 6','btn 1 0','run 100'); g.fl(3); assert g.pk('fmode')==0 and e(g)==q and g.pk('emis',3)==r and g.pk('mtrk')==r[0],(k,e(g),r); g.close()
+    g=a_pie(0); g.tap(ord('R')); g.fl(6); g.c(f'key {ESC:x}','run 30','key 51','run 400','key 4d','run 30','btn 1 1','run 6','btn 1 0','run 100'); g.fl(3); assert e(g)==(1,0),'la M de la portada tambien acaba el bucle'
+    g.tap(ord('R')); g.fl(3); assert e(g)==(0,1) and g.pk('mtrk')==0,'R tras el silencio pone la cancion del sitio, no la siguiente'; g.close()
+@t
+def bombo_al_paso():
+    "si se quita la musica bailando, o antes, el bombo sigue cayendo con las flechas"
+    for antes in (False,True):
+        if antes: g=pista(moff=1); assert (g.pk('moff'),g.pk('bpe'))==(1,0)
+        else: g=pista(); g.fl(3); g.tap(ord('M')); assert (g.pk('moff'),g.pk('bpe'))==(1,1)
+        T=[59*i/4 if g.pk('bpe') else 12*i for i in range(17)]; v=[]
+        while len(v)<9: g.c(f'until {g.L["suena"]:x} 60'); assert g.rd().startswith('hit'); v.append(g.pk('bfr')); g.c('run 2')
+        assert all(min(abs(b-t) for t in T)<=1 for b in v) and all(10<=y-x<=16 for x,y in zip(v,v[1:])),(antes,v); g.close()
+@t
+def tecla_mantenida():
+    "con la autorrepeticion del teclado de verdad, M y R mantenidas en la armeria y M en los creditos del final valen una sola vez"
+    if not os.path.exists('build/hw/emuhw'): return
+    def cambios(g,k,n):
+        v=[g.pk(n)]; g.c(f'hold {ord(k):x}')
+        for _ in range(60): g.c('run 2'); v.append(g.pk(n))
+        g.c('hold 0'); g.close(); return sum(a!=b for a,b in zip(v,v[1:]))
+    ant=os.environ.get('EMU'); os.environ['EMU']='build/hw/emuhw'
+    try:
+        assert cambios(tienda(),'M','moff')==1; assert cambios(tienda(),'R','mbuc')==1; g=tienda(); g.c('hold 52','run 6','hold 0','run 10'); assert g.pk('mbuc')==1; assert cambios(g,'R','mtrk')==1
+        assert cambios(en_creditos(),'M','moff')==1
+    finally: os.environ.pop('EMU') if ant is None else os.environ.update(EMU=ant)
 @t
 def compra_no_se_pierde():
     "lo comprado se conserva si luego se falla"
@@ -296,14 +320,17 @@ def contactos():
         if P('BOTÓN 1') in a and P('ENTRAR') not in a and P('SALIR') not in a: g.btn(1,2); g.fl(6); r.add(visible(g).strip())
         g.close()
     assert len(r)>=3 and all(':' in x and P('BOT') not in x for x in r) and not any('~' in x for x in r),r
-@t
-def creditos():
-    "tras la ultima mision salen los creditos, se quitan con el boton y siguen los encargos"
+def en_creditos():
     k=guion().nm-1; pc=next(p for p,op,a,_ in pasos(k) if op==m.O_FIN); ant=[p for p,op,a,_ in pasos(k) if p<pc and op>=m.O_TITULO][-1]
     g=en(pc=ant,scn=ID['SALON'],marcas=255)
     for _ in range(40):
         if g.pk('mhec')>k: break       # y no se toca nada mas: el boton quitaria los creditos
         g.btn(1,2); g.fl(6)
+    return g
+@t
+def creditos():
+    "tras la ultima mision salen los creditos, se quitan con el boton y siguen los encargos"
+    k=guion().nm-1; g=en_creditos()
     assert g.pk('mhec')==k+1,(g.pk('mhec'),g.pk('mop')); v=[(g.c('run 3'),g.pk('mns'))[1] for _ in range(66)]; assert 0x80 in v[20:],'sin musica'; f=g.regs()[1]; g.c('run 40'); assert g.regs()[1]==f,'no salen los creditos'; g.shot('build/t/creditos.ppm')
     for x,q in (('M',1),('M',0),('R',0)): g.c(f'hold {ord(x):x}','run 5','hold 0','run 10'); assert g.regs()[1]==f and g.pk('moff')==q,(x,'M y R no quitan los creditos')
     g.c('btn 1 1','run 10','btn 1 0','run 60'); quita(g); assert g.pk('mhec')==k+1 and g.pk('mop')>=m.O_IR; g.close()

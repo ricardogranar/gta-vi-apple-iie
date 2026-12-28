@@ -37,7 +37,7 @@ tools/setup.sh      # solo la primera vez en cada clon
 | Portada: `1` / `2`, ← / → | uno o dos jugadores; Lucía o Jason | |
 | Portada: botón, `N` | empezar o seguir la partida; empezar otra | |
 | Portada: `R`, `M` | otra canción; sin música | |
-| Portada: `G` | grabar el juego en un disquete. Mejor antes de jugar: después también vale, pero el disquete sale con otra portada | |
+| Portada: `G` | grabar el juego en un disquete (el programa, no tu partida). Mejor antes de jugar: después también vale, pero el disquete sale con otra portada | |
 | Palanca / flechas | correr, saltar, descolgarse | acelerar, frenar, girar |
 | Botón 0 / Z | disparar (o pegar, sin balas) | turbo |
 | Botón 1 / Espacio | entrar, robar, usar, hablar, pasar un diálogo | bajar (casi parado); en marcha, saltar al coche de al lado o disparar a la patrulla |

@@ -10,7 +10,7 @@ La música suena mientras se juega, sin parar nada, y por defecto a trozos: una 
 - **R** pone en bucle la canción del sitio, desde el principio, y el bucle sigue al cambiar de sitio. Otra vez **R**, la canción siguiente, también en bucle.
 - **M** la quita. Otra vez **M**, y vuelve a sonar una frase en cada sitio (el bucle se ha quitado). R también la pone si estaba quitada.
 - Valen a pie, al volante, en la armería y en los créditos del final. El baile del club suena siempre en bucle, porque las flechas van con el compás, y M lo deja
-  con el bombo solo. En la pausa no hay música. Al volver a la portada y seguir la partida, el bucle y el silencio siguen como estaban.
+  con el bombo solo, que sigue al paso de las flechas (`bmt`, `bmp`). En la pausa no hay música. Al volver a la portada y seguir la partida, el bucle y el silencio siguen como estaban.
 - Ninguna tecla para el juego y ningún botón corta la música.
 - Cada sitio recuerda su emisora: la calle y los interiores (Flower), el coche (Amanece) y el club (EOO).
 - El letrero con el nombre de la emisora sale en la línea de texto unos segundos: al pulsar M o R, y la primera vez que suena cada una en la partida

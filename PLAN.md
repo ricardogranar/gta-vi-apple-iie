@@ -20,14 +20,15 @@ En los dos idiomas (las pruebas van en el de lo que haya compilado; lo más cóm
 `sin_iniciar.py`, `limites.py`, `media_hora.py`, `historia.py` (sin nada, `-2`, `-t`), `bot.py block|floppy`, `duelo_motor.py`, `tempo.py`, `afina.py` y, tras
 `release.sh`, `probar_cinta.py rapido danos entrega`. Si se toca dibujo o bucles, `calibra.py coche` y `calibra.py pie` (`docs/MUSICA.md`).
 
-## Inglés, frases de música y créditos nuevos (28-12-2026, rama `ricardogranar/ingles-y-musica`, SIN commit)
+## Inglés, frases de música y créditos nuevos (28-12-2026, PR #5)
 **Hecho.** Código, textos, pruebas, audios, páginas y documentos en los dos idiomas; `web/es` y `web/en` salen de `tools/release.sh` y son lo que se ha probado, byte a byte.
 - Música: `src/musica.s` (`mfr`, `mcal`, `mbuc`, `moff`; el largo de cada frase, `FRASE` en `tools/music.py`). La portada suena entera y en bucle; ahí R cambia de canción y
   M la quita. Jugando: una frase por sitio (al volante, una por distrito), R en bucle, R otra vez cambia de canción, M silencio. En el baile, entera; en los créditos finales, una frase.
 - Pasado en español y en inglés: todo lo de arriba, incluida la cinta sobre los archivos de `web/`; los dos discos arrancan en Apple2TS.
-- Partidas al azar: 53 h entre los dos idiomas (570 partidas), sin cuelgues ni fallos graves. Solo sale el atasco ya conocido de la misión 12 (decidir dentro del coche, abajo), en 5.
+- Partidas al azar, antes de esos últimos retoques: 53 h entre los dos idiomas (570 partidas), sin cuelgues ni fallos graves. Solo sale el atasco ya conocido de la misión 12 (decidir dentro del coche, abajo), en 5.
 - El vigilante de `tools/masivas` sabe ya que el silencio entre frases es legal y avisa si una frase acaba sin sonar (`SONIDO frase`; error 22 de `autoprueba.py`).
-- Sin confirmar en git ni subir: esperar a que el usuario lo pida.
+- Última revisión, con prueba para cada cosa: el bombo del baile iba a otro paso que las flechas, M y R mantenidas se repetían en la armería y en los créditos del final, y la M de la
+  portada no quitaba el bucle. El resultado final de las pruebas, en el PR.
 
 ## Prueba 3: ENTREGADA el 27-12-2026 (`build/prueba-3/`, no tocar)
 Es el commit `24233c3` de `/tmp/gta_p3` (copia en `build/copias/gta_p3.bundle`), igual byte a byte que lo que compila esta carpeta. Pasó todo lo de arriba, tres

@@ -16,6 +16,8 @@ bfr: .res 1        ; baile: fotogramas que lleva
 bpa: .res 1        ; flecha a la que toca
 bac: .res 1        ; aciertos
 bsa: .res 1        ; fotogramas que queda dando un salto
+bmt: .res 1        ; octavos de fotograma que faltan para el medio golpe siguiente: el bombo y las posturas, al paso de las flechas
+bmp: .res 1        ; medios golpes que lleva
 bpe: .res 1        ; 1 = suena EOO: los golpes van mas separados
 bdi: .res NPAS     ; las flechas (0-3)
 .segment "PIE"
@@ -215,6 +217,7 @@ armeria: lda #6
  bne @c
  jsr hudoff
 @l: jsr sespera
+ jsr campo           ; se mira cada dos campos, como en la calle: asi kbd distingue la autorrepeticion
  jsr mandos
  jsr mtecla          ; M y R, tambien aqui
  lda kev
@@ -364,6 +367,9 @@ baile: jsr mcalla
  sta bdi,x
  dex
  bpl @g
+ stz bmt
+ lda #$FF
+ sta bmp
  stz bfr
  stz bpa
  stz bac
@@ -439,12 +445,20 @@ baile: jsr mcalla
  jsr frestore
  jsr fdraw
  jsr swap
- lda moff             ; sin musica, el bombo
+ lda bmt             ; medio golpe: 6 fotogramas, o 7,375 con EOO
+ sec
+ sbc #8
+ sta bmt
+ bcs :+
+ ldx bpe
+ adc @bt,x
+ sta bmt
+ inc bmp
+ lda bmp
+ lsr
+ bcs :+
+ lda moff             ; sin musica, el bombo, en los enteros
  beq :+
- lda bfr
- ldx #FPAS
- jsr @mod
- bne :+
  lda sfx
  bne :+
  lda #SPUNO
@@ -498,13 +512,7 @@ baile: jsr mcalla
  plx
  inx
  rts
-@mod: stx t0          ; Z=1 si A es multiplo de X
-: cmp t0
- bcc :+
- sbc t0
- bra :-
-: cmp #0
- rts
+@bt: .byte 4*FPAS,59 ; octavos de fotograma por medio golpe: 6 fotogramas, y 7,375 con EOO (bpe)
 ; columna de la flecha A: una por fotograma, y llega a la marca en el golpe A+3
 bcolu: sta t0
  asl
@@ -614,14 +622,7 @@ bpose: ldy #0
  bne :+
  lda mst
  bra @m
-: lda bfr             ; o, sin musica, dos por golpe
- ldx #0
-: cmp #FPAS/2
- bcc :+
- sbc #FPAS/2
- inx
- bra :-
-: txa
+: lda bmp             ; o, sin musica, dos por golpe
 @m: and #3
  tax
  lda @p,x
@@ -660,8 +661,9 @@ creditos: stz mfr      ; otro sitio: su frase de musica (no pasa por muslug)
  jsr jingle
  ldx #4               ; hasta 20 s, o un boton
 @m: phx
- lda #250
-@l: pha
+ lda #125
+@l: pha                ; (cada dos campos: por la autorrepeticion, como en la armeria)
+ jsr campo
  jsr campo
  jsr mandos
  pla
