@@ -19,7 +19,7 @@ final) y de `tools/sizes.py`; si no coinciden, manda lo que digan ellos.
 | `MUNDO1` | $0200-$03EF | 496 | **0** | Tablas y nombres de las misiones, para los dos turnos. Residen siempre |
 | `MUNDO2` | $0400-$0703 | 772 | (**) | Descompresor de textos y tablas, igual |
 | `GRABA` `GRABV` `TITLE` `TONO` | $2000-$3FFF | 5693 | **2499** | Portada con su música a dos voces, principio de partida, volver a leer la lámina y grabación en disquete. Se pierde al empezar a jugar y se trae al volver |
-| `BSS` | $1A00-$1FFF | 1260 | **276** | Variables. A cero al arrancar (`frio`) |
+| `BSS` | $1A00-$1FFF | 1324 | **212** | Variables. A cero al arrancar (`frio`) |
 | `BSSCOCHE` | $0704-$07FF | 236 | **16** | Variables del coche que se vuelven a preparar cada vez que se sube. No se ponen a cero |
 | `BSSPIE` | $BE00-$BFFF | 147 | **365** | Lo mismo, de a pie |
 | `ZEROPAGE` | $02-$86 | 133 | (***) | Variables de página cero comunes |
@@ -27,7 +27,7 @@ final) y de `tools/sizes.py`; si no coinciden, manda lo que digan ellos.
 | `ZPCOCHE` | $87-$BE | 56 | **63** | Página cero solo del volante |
 | $B800-$BD61 a pie | $B800 | 1378 | **158** | Dibujos del combate (trozo `COMBATE`) y sus espejos, hasta `BSSPIE` |
 | Almacén | 12 bloques y una ranura menuda | 48884 | **268** | Los turnos, la portada, los guiones de las 33 pantallas (`GUI0`-`GUI5`, uno por distrito) y los de las misiones (`MIS0`-`MIS15`), comprimidos |
-| Sueltos de la cinta | $8000-$BFFF al cargar | 15552 | **832** | Lámina, núcleo y tarjeta comprimidos (tope: 4 bloques) |
+| Sueltos de la cinta | $8000-$BFFF al cargar | 15553 | **831** | Lámina, núcleo y tarjeta comprimidos (tope: 4 bloques) |
 
 (*) Hasta $79FF: si el núcleo pasa de ahí, los turnos empiezan una página más arriba y los dos pierden 256 octetos.
 (**) Lo que crezca se lo quita a `BSSCOCHE`, que está casi lleno: pasa algo a `.bss` (así se hizo con `sc_`).
