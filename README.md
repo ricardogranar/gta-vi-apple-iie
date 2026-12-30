@@ -10,6 +10,8 @@ by **[ricardostudio.com](https://ricardostudio.com)** (Ricardo Graña, “G.RICH
 > Unofficial tribute, made by a fan and based on *Grand Theft Auto* by Rockstar Games. Not affiliated with, sponsored by or approved by
 > Rockstar Games or Take-Two Interactive. Trademarks, characters and music belong to their owners. Free and open project: not for sale.
 
+**For adults:** cartoon violence and, inside the club, nudity in black-and-white pixels.
+
 ![Title screen](web/en/cover.png)
 
 ## Play it
