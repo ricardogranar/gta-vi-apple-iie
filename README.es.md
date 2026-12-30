@@ -98,6 +98,10 @@ tools/setup.sh      # solo la primera vez en cada clon
 
 ## Estado
 
-Una versión anterior (solo en español y con la música sonando siempre) se ha cargado en un Apple IIe real y la primera impresión fue buena. Lo que
-hay ahora (dos idiomas, frases de música y créditos nuevos) está probado en emulador, no en el Apple. Por confirmar en el Apple: grabar un disquete
-con `G` y arrancar de él, y la carga con la A2Pico.
+Probado en un Apple IIe real y grabado en un disquete desde el propio juego, con `G`. Las pruebas automáticas se hacen en emuladores. Por confirmar en el
+Apple: la carga con la tarjeta A2Pico.
+
+## Licencia
+
+El código fuente tiene [licencia MIT](LICENSE). No cubre lo que es de otros (los nombres, el logotipo, los personajes y la ilustración de portada de Grand Theft
+Auto, y las canciones), ni los discos, audios e imágenes que lo contienen: esos están aquí solo para jugar, gratis. El detalle, en [LICENSE](LICENSE).

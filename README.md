@@ -97,5 +97,10 @@ tools/setup.sh      # only the first time in each clone
 
 ## Status
 
-An earlier version (Spanish only, with the music always playing) has been loaded on a real Apple IIe, with a good first impression. The current one (two
-languages, music in phrases, new credits) has been tested in emulators, not on the real machine yet.
+Tested on a real Apple IIe and written to a floppy from the game itself with `G`. The automatic tests run in emulators. Still to be confirmed on the real
+machine: loading with the A2Pico card.
+
+## License
+
+The source code is under the [MIT license](LICENSE). It does not cover what belongs to others (the Grand Theft Auto names, logo, characters and title artwork,
+and the songs), nor the disks, audio files and pictures that contain it: those are here only to play, free of charge. The details are in [LICENSE](LICENSE).

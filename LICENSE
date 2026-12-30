@@ -1,0 +1,45 @@
+SCOPE
+
+The MIT License below covers only the original source code of this project: the
+assembly in src/, the programs in tools/ and the web page code in web/, as far
+as it was written for this project.
+
+It does NOT cover, and no permission is given here for:
+
+- The names, logos, characters, setting and any other element of Grand Theft
+  Auto. They belong to Rockstar Games and Take-Two Interactive.
+- The title artwork (tools/title_art.png) and every picture that shows it.
+- The songs, and the arrangements of them in tools/music.py. The compositions
+  belong to their authors and publishers.
+- The disk images, audio files and pictures in web/, because they contain the
+  elements above. They are offered free of charge, only to play the game.
+- The names and logos "Ricardo Studio" and "G.RICH" (tools/ricardostudio.png,
+  tools/grich_splash.png).
+
+This is an unofficial tribute made by a fan. It is not affiliated with,
+sponsored by or approved by Rockstar Games or Take-Two Interactive, and it is
+not for sale. If you reuse the code, replace everything listed above.
+
+----------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Ricardo Graña
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

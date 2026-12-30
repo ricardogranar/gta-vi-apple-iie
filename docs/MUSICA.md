@@ -143,7 +143,7 @@ Medir el resultado, sobre los golpes de altavoz que da el emulador:
 
 El error es la mediana; al volante cada nota suelta se desvía de 1 (parado) a 24 cents de media (EOO en el viaducto), y todas las notas están. Un semitono son 100.
 El reloj cuesta entre un 15 y un 20 % del dibujo a pie. Lo peor medido: dos jugadores con metralleta y sin soltar el gatillo delante de un guardia,
-22,5 fps (24 antes de la música). Son medidas del emulador: **nadie ha escuchado esto en un Apple IIe real.**
+22,5 fps (24 antes de la música). Son medidas del emulador.
 
 ## La portada
 
