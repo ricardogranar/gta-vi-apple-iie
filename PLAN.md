@@ -41,7 +41,8 @@ al coche justo antes de una decisión, hay que bajarse para elegir.
 ## Probado en el Apple real
 - `build/prueba-1/` y `build/prueba-2/` (no tocar): la carga por audio funcionó; la portada se iba sola por ruido en los botones (arreglado: todo botón pasa por
   `pb0`, `botn` o `mbt`).
-- Prueba 3: el usuario dice «parece que funciona bien» (28-12-2026). Sin detalles todavía: falta confirmar disquete con `G`, A2Pico, joystick y dos jugadores.
+- **Versión actual (30-12-2026): el usuario confirma que la ha probado en su Apple y la ha grabado en un disquete desde el juego.** Sin confirmar: A2Pico, joystick, dos jugadores y en qué idioma.
+- Prueba 3: el usuario dice «parece que funciona bien» (28-12-2026).
 
 ## Herramientas y copias
 `/tmp/a2venv` es un enlace a `build/venv` (macOS limpia `/tmp` cada noche; si falta: `ln -s $PWD/build/venv /tmp/a2venv`). `tools/copias.sh` guarda las copias de
@@ -49,9 +50,9 @@ trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en
 
 ## Falta
 1. Apuntar lo que cuente el usuario al seguir jugando, y confirmar lo de arriba en el Apple.
-2. Probar la versión nueva en el Apple real: nadie la ha oído ni cargado allí.
-3. Repositorio público a petición del usuario (30-12-2026): se juega con los enlaces del README. Falta elegir licencia (los créditos dicen «proyecto abierto» y no hay
-   ninguna) y, si algún día se aloja la página, quitar `noindex` de los tres `index.html`.
+2. Si algún día se aloja la página, quitar `noindex` de los tres `index.html`.
+
+**Licencia (30-12-2026):** MIT solo para el código; `LICENSE` dice qué queda fuera (lo de Rockstar, la portada, las canciones, y los discos y audios que lo llevan).
 <!-- fin-retomar -->
 
 # PLAN — GTA VI adaptado a Apple IIe
