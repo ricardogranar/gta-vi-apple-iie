@@ -16,7 +16,7 @@ by **[ricardostudio.com](https://ricardostudio.com)** (Ricardo Graña, “G.RICH
 
 ### In your browser, nothing to install
 
-**[▶ Play in English](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgolpe-atlantico%2Fmain%2Fweb%2Fen%2Fgta-en.dsk)** · **[▶ Play in Spanish](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgolpe-atlantico%2Fmain%2Fweb%2Fes%2Fgta-es.dsk)**
+**[▶ Play in English](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgta-vi-apple-iie%2Fmain%2Fweb%2Fen%2Fgta-en.dsk)** · **[▶ Play in Spanish](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgta-vi-apple-iie%2Fmain%2Fweb%2Fes%2Fgta-es.dsk)**
 
 The links open the game in [Apple2TS](https://apple2ts.com), an online Apple II emulator. **Click on the screen** so the browser lets the sound through.
 On the title screen, `←` / `→` choose Lucia or Jason and `Space` starts. Then the arrows move, `Space` steals a car, enters or talks, and `Z` fires. The
@@ -26,7 +26,7 @@ line below the picture always tells you what to do; all the keys are in [Control
 
 You need an **Apple IIe Enhanced with 128 KB**, a computer and a **3.5 mm audio cable**. A floppy is only needed if you want to keep a copy.
 
-1. [Download the ZIP](https://github.com/ricardogranar/golpe-atlantico/archive/refs/heads/main.zip), unzip it and double-click `web/index.html`. Pick your language: the page guides you through every step.
+1. [Download the ZIP](https://github.com/ricardogranar/gta-vi-apple-iie/archive/refs/heads/main.zip), unzip it and double-click `web/index.html`. Pick your language: the page guides you through every step.
 2. Connect the computer's headphone output to the **cassette input** of the Apple IIe. Turn the volume up to the maximum and silence notifications.
 3. On the Apple, at the `]` prompt and with `Caps Lock` down, type `LOAD` and press `Return`.
 4. Press Play on the page, under “Fast load”, and wait a minute and a half for the title screen.
@@ -38,8 +38,8 @@ If the Apple asks for the audio again, play it again from the beginning: it only
 
 | | `.dsk`, for emulators and disk-copy programs | `.po`, for the A2Pico card |
 |---|---|---|
-| English | [gta-en.dsk](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/en/gta-en.dsk) | [gta-en.po](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/en/gta-en.po) |
-| Spanish | [gta-es.dsk](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/es/gta-es.dsk) | [gta-es.po](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/es/gta-es.po) |
+| English | [gta-en.dsk](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/en/gta-en.dsk) | [gta-en.po](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/en/gta-en.po) |
+| Spanish | [gta-es.dsk](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/es/gta-es.dsk) | [gta-es.po](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/es/gta-es.po) |
 
 Set the emulator to an Apple IIe Enhanced with 128 KB.
 

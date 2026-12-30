@@ -17,7 +17,7 @@ en un disquete de 5,25".
 
 ### En el navegador, sin instalar nada
 
-**[▶ Jugar en español](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgolpe-atlantico%2Fmain%2Fweb%2Fes%2Fgta-es.dsk)** · **[▶ Jugar en inglés](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgolpe-atlantico%2Fmain%2Fweb%2Fen%2Fgta-en.dsk)**
+**[▶ Jugar en español](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgta-vi-apple-iie%2Fmain%2Fweb%2Fes%2Fgta-es.dsk)** · **[▶ Jugar en inglés](https://apple2ts.com/?machine=iie&boot=1&appmode=game&color=white&s6d1=https%3A%2F%2Fraw.githubusercontent.com%2Fricardogranar%2Fgta-vi-apple-iie%2Fmain%2Fweb%2Fen%2Fgta-en.dsk)**
 
 Los enlaces abren el juego en [Apple2TS](https://apple2ts.com), un emulador de Apple II en línea. **Haz clic en la pantalla** para que el navegador deje
 sonar el juego. En la portada, `←` / `→` eligen a Lucía o a Jason y `Espacio` empieza. Después, las flechas mueven, `Espacio` roba un coche, entra o habla, y
@@ -27,7 +27,7 @@ sonar el juego. En la portada, `←` / `→` eligen a Lucía o a Jason y `Espaci
 
 Hace falta un **Apple IIe Enhanced de 128 KB**, un ordenador y un **cable de minijack**. El disquete, solo si quieres guardar una copia.
 
-1. [Descarga el ZIP](https://github.com/ricardogranar/golpe-atlantico/archive/refs/heads/main.zip), descomprímelo y abre `web/index.html` con doble clic. Elige idioma: la página te guía paso a paso.
+1. [Descarga el ZIP](https://github.com/ricardogranar/gta-vi-apple-iie/archive/refs/heads/main.zip), descomprímelo y abre `web/index.html` con doble clic. Elige idioma: la página te guía paso a paso.
 2. Conecta la salida de auriculares del ordenador a la **entrada de cassette** del Apple IIe. Sube el volumen al máximo y silencia los avisos.
 3. En el Apple, con el símbolo `]` en pantalla y `Caps Lock` pulsado, escribe `LOAD` y pulsa `Return`.
 4. Pulsa Reproducir en la página, en «Carga rápida», y espera un minuto y medio a que salga la portada.
@@ -39,8 +39,8 @@ minutos). Para hacer un disquete que arranque solo, pulsa `G` dos veces en la po
 
 | | `.dsk`, para emuladores y programas de copia | `.po`, para la tarjeta A2Pico |
 |---|---|---|
-| Español | [gta-es.dsk](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/es/gta-es.dsk) | [gta-es.po](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/es/gta-es.po) |
-| Inglés | [gta-en.dsk](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/en/gta-en.dsk) | [gta-en.po](https://github.com/ricardogranar/golpe-atlantico/raw/main/web/en/gta-en.po) |
+| Español | [gta-es.dsk](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/es/gta-es.dsk) | [gta-es.po](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/es/gta-es.po) |
+| Inglés | [gta-en.dsk](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/en/gta-en.dsk) | [gta-en.po](https://github.com/ricardogranar/gta-vi-apple-iie/raw/main/web/en/gta-en.po) |
 
 Configura el emulador como Apple IIe Enhanced de 128 KB.
 

@@ -58,7 +58,7 @@ trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en
 
 Estado al 26-12-2026: **conversión completa, portada 1-bit final, estribillo a 126 BPM, selección Lucía/Jason y verificación visual y técnica terminadas** (pendiente de decisión del usuario para commit/push/merge).
 Commit `ca0e0a0` en rama `ricardogranar/modific-ux-ui-music`,
-PR #2: https://github.com/ricardogranar/golpe-atlantico/pull/2 (base `main`).
+PR #2: https://github.com/ricardogranar/gta-vi-apple-iie/pull/2 (base `main`).
 HEAD previo: `ca74ee0` (merge de `feat-gta-vi-apple`).
 Claude queda solo para investigar (p. ej. `docs/REVISION-CLAUDE.md`); aquí se ejecuta.
 Entorno verificado: `cc65`, `ld65`, `ca65`, `python3`, `/tmp/a2venv/bin/python`.
