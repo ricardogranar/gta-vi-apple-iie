@@ -11,8 +11,6 @@ en un disquete de 5,25".
 > Homenaje no oficial, hecho por un fan y basado en *Grand Theft Auto*, de Rockstar Games. Sin relación con Rockstar Games ni con Take-Two
 > Interactive, que ni lo patrocinan ni lo han aprobado. Las marcas, los personajes y la música son de sus dueños. Proyecto abierto y gratuito: no se vende.
 
-**Para adultos:** violencia de dibujos y, dentro del club, desnudos en píxeles en blanco y negro.
-
 ![Portada](web/es/portada.png)
 
 ## Jugar
