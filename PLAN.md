@@ -1,7 +1,7 @@
 # RETOMAR AQUÍ (28-12-2026)
 
 **Objetivo del usuario:** cargar el juego por audio en su Apple IIe, jugarlo sin fallos con uno o dos jugadores, grabarlo desde el propio juego en un
-disquete, y que sea variado y divertido. Tenerlo en español y en inglés para enseñarlo en redes. Sin música nueva. No publicar ni subir nada sin que lo pida.
+disquete, y que sea variado y divertido. Tenerlo en español y en inglés para enseñarlo en redes. Sin música nueva. **30-12-2026: ha pedido hacer público el repositorio**; lo demás, no publicarlo sin que lo pida.
 
 ## Un solo juego
 Todas las ramas (ciudad y misiones, carretera viva, combate, música de fondo, espacio, figuras, pruebas masivas) están unidas aquí. Mandan `src/mundo.s` (mapa),
@@ -50,8 +50,8 @@ trabajo de `/tmp` en `build/copias`. El árbol de antes de esta entrega está en
 ## Falta
 1. Apuntar lo que cuente el usuario al seguir jugando, y confirmar lo de arriba en el Apple.
 2. Probar la versión nueva en el Apple real: nadie la ha oído ni cargado allí.
-3. Antes de enseñarlo: decidir dónde se aloja la página (nada publicado; hay que quitar `noindex` de los tres `index.html`), y si el repositorio se hace público y con
-   qué licencia. Los créditos dicen «proyecto abierto» y hoy es privado y sin licencia.
+3. Repositorio público a petición del usuario (30-12-2026): se juega con los enlaces del README. Falta elegir licencia (los créditos dicen «proyecto abierto» y no hay
+   ninguna) y, si algún día se aloja la página, quitar `noindex` de los tres `index.html`.
 <!-- fin-retomar -->
 
 # PLAN — GTA VI adaptado a Apple IIe
